@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # Keep pinned GitHub Actions (checkout, setup-opa, setup-terraform, ...) current
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  # Terraform provider versions used by the example plans
+  - package-ecosystem: terraform
+    directories:
+      - /examples/terraform/compliant
+      - /examples/terraform/noncompliant
+    schedule:
+      interval: weekly

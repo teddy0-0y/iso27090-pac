@@ -42,7 +42,7 @@ jobs:
       - name: Build site (policy -> WebAssembly)
         run: make web
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 

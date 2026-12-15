@@ -31,7 +31,7 @@ FAIL - [AIS-AGT-01] Agent identity is 'inherit_user'; it must use a dedicated id
 
 ## Try it in the browser
 
-**[Open the manifest builder →](https://teddy0-0y.github.io/iso27090-pac/)**
+**[Open the manifest builder →](https://teddy0-0y.github.io/iso27090-pac/)** · **[Usage guide →](https://teddy0-0y.github.io/iso27090-pac/guide.html)**
 
 A form for teams who would rather not write YAML by hand. Every field the policy
 reads is a dropdown, toggle or text box, and sections appear only when they
@@ -215,6 +215,7 @@ action.yml               # reusable GitHub Action
 .pre-commit-hooks.yaml   # published pre-commit hooks
 docs/controls.md         # control catalog and clause mapping
 web/index.html           # manifest builder, deployed to GitHub Pages
+web/guide.html           # usage guide: routes, inputs, running, reading results
 .github/workflows/       # lint → 143 tests (≥90% coverage) → gate examples → gate real plans; Pages deploy
 ```
 

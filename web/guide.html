@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Usage guide · ISO/IEC 27090 security gate</title>
+<meta name="description" content="How to use the ISO/IEC 27090 AI security gate: two routes, what to prepare, how to run it, and how to read the results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b6370,#9aa3b2);
+--line:light-dark(#e3e6eb,#252b35);--soft:light-dark(#f4f6f9,#161b23);
+--a:light-dark(#0a5cff,#5b93ff);--b:light-dark(#00a05a,#2fd38a);
+--fail:light-dark(#e6261f,#ff6a63);--warn:light-dark(#b97f00,#ffc533);--waive:light-dark(#5b5f97,#aab0ff);
+--failbg:light-dark(#fdecea,#3a1a19);--warnbg:light-dark(#fff4d6,#3a2c0c);--waivebg:light-dark(#ecedf8,#25274a);--passbg:light-dark(#e3f6ec,#10301f);
+--code:light-dark(#0f1720,#0a0d12);--codeink:#e6edf3;
+--station:light-dark(#ffffff,#0e1116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Figtree",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Figtree",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:900}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;margin-bottom:8px}
+h3{font-size:19px;font-weight:700}
+p{margin:0}
+.lead{font-size:18px;color:var(--mute);max-width:62ch;margin-top:12px}
+.sub{color:var(--mute);max-width:66ch;margin-bottom:24px}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.88em;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.tag{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.dot.a{background:var(--a)}.dot.b{background:var(--b)}
+
+/* hero map */
+.hero{border-bottom:1px solid var(--line)}
+.map{margin-top:28px}
+.map svg{display:block;width:100%;min-width:720px;height:auto}
+.map text{font-family:"Figtree",system-ui,sans-serif;fill:var(--ink)}
+.map .s{font-size:19px;font-weight:700}
+.map .t{font-size:14px;fill:var(--mute)}
+.map .ln{font-size:15px;font-weight:800}
+
+/* route cards */
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.route{border-top:8px solid var(--a);background:var(--soft);padding:22px 22px 24px;border-radius:0 0 10px 10px;display:grid;gap:12px;align-content:start}
+.route.b{border-top-color:var(--b)}
+.route ul{margin:0;padding-left:1.2em}
+.route li{margin:4px 0}
+.k{font-weight:700}
+.note{font-size:14px;color:var(--mute)}
+
+/* checklists */
+.check{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.list{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.box{width:20px;height:20px;border:2.5px solid var(--a);border-radius:5px;margin-top:3px}
+.b .box{border-color:var(--b)}
+.list b{display:block}
+.list span{color:var(--mute);font-size:15px}
+
+/* run */
+.ways{display:grid;gap:16px;margin-top:16px}
+.way{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:start;padding-top:16px;border-top:1px solid var(--line)}
+@media(max-width:700px){.way{grid-template-columns:minmax(0,1fr)}}
+.way h3{display:flex;gap:8px;align-items:center}
+.way p{color:var(--mute);font-size:15px;margin-top:4px}
+.cb{position:relative}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:8px;padding:14px 16px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre}
+.copy{position:absolute;top:8px;right:8px;min-height:32px;padding:4px 12px;border-radius:6px;border:1px solid #3a4452;background:#1b2330;color:#e6edf3;font:600 13px "Figtree",sans-serif;cursor:pointer}
+.copy:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+pre .c{color:#8b98a9}
+
+/* results */
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin-top:8px}
+.panel{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);display:grid;align-content:start}
+.ph{padding:10px 14px;font-weight:700;font-size:14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.gate{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;background:var(--failbg)}
+.gate b{color:var(--fail);font-size:22px;font-weight:800;letter-spacing:.01em}
+.gate span{font-size:13px;color:var(--mute);font-family:"JetBrains Mono",monospace}
+.cnt{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.cnt div{padding:10px 14px;border-right:1px solid var(--line)}.cnt div:last-child{border:0}
+.cnt b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}
+.cnt span{font-size:13px;color:var(--mute)}
+.f{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.f:last-child{border:0}
+.pill{font:600 11.5px "JetBrains Mono",monospace;padding:2px 7px;border-radius:4px;align-self:start;margin-top:2px}
+.pill.fail{background:var(--failbg);color:var(--fail)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.waive{background:var(--waivebg);color:var(--waive)}
+.f small{grid-column:2;font:12px "JetBrains Mono",monospace;color:var(--mute)}
+.panel pre{border-radius:0}
+.sum{font-size:14px}
+.sum table{border-collapse:collapse;width:100%}
+.sum th,.sum td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.sum th{font-size:13px;color:var(--mute);font-weight:600}
+.sum p{padding:12px 14px 4px;font-weight:600}
+
+/* anatomy */
+.anat{background:var(--code);color:var(--codeink);border-radius:10px;padding:18px;font:14px/2 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto;white-space:nowrap;margin-top:12px}
+.anat span{border-bottom:3px solid;padding-bottom:2px}
+.p1{border-color:var(--fail)!important;color:#ff8f8a}.p2{border-color:#8b98a9!important}.p3{border-color:var(--b)!important}.p4{border-color:var(--a)!important;color:#9ec0ff}.p5{border-color:#e6edf3!important}.p6{border-color:var(--warn)!important;color:#ffd36b}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 24px;margin-top:16px;padding:0;list-style:none}
+.keys li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;font-size:15px}
+.keys i{width:18px;height:5px;border-radius:3px;margin-top:11px}
+.summary-line{margin-top:28px;display:grid;gap:10px}
+.bars{display:grid;gap:8px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.bar div{height:22px;border-radius:4px;display:flex;align-items:center;padding-left:8px;font:600 13px "JetBrains Mono",monospace;color:#fff}
+
+/* interpret */
+.lv{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.lv th,.lv td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.lv th{font-size:13px;color:var(--mute);font-weight:600}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+.v{padding:18px;border-radius:10px}
+.v.pass{background:var(--passbg)}.v.failv{background:var(--failbg)}
+.v b{font-size:20px;font-weight:800;display:block;margin-bottom:4px}
+.triage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:16px}
+.t{border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:8px;align-content:start}
+.t h3{font-size:18px}
+.t .ex{font-size:14px;color:var(--mute)}
+.t .do{font-weight:600}
+.loop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;font-weight:700}
+.loop span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.loop em{font-style:normal;color:var(--mute)}
+.limit{margin-top:28px;border-left:6px solid var(--fail);padding:14px 18px;background:var(--soft);border-radius:0 8px 8px 0;display:grid;gap:6px}
+.toc{display:flex;gap:8px;margin-top:22px}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.toc a:hover{border-color:var(--a)}
+html{scroll-padding-top:24px}
+@media(max-width:600px){.lv{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}}
+
+a{color:var(--a)}
+.topbar{padding-block:14px;border-bottom:1px solid var(--line)}
+.bar-in{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;color:var(--ink);text-decoration:none}
+.toplinks{display:flex;gap:16px;flex-wrap:wrap}
+.toplinks a{font-weight:600;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.foot{border-top:1px solid var(--line);padding-block:24px}
+</style>
+
+</head>
+<body>
+<header class="band topbar">
+  <div class="wrap bar-in">
+    <a class="brand" href="./">ISO/IEC 27090 security gate</a>
+    <nav class="toplinks"><a href="./">Manifest builder</a><a href="https://github.com/teddy0-0y/iso27090-pac">GitHub</a></nav>
+  </div>
+</header>
+
+<section class="band hero">
+  <div class="wrap">
+    <h1>Two routes, one rule: no FAIL means you pass</h1>
+    <p class="lead">iso27090-pac can check an AI system in two ways. Route A checks how the AI system is designed and run. Route B checks what Terraform will actually build on AWS. Both routes give the same kind of result, and you read it the same way.</p>
+    <div class="map scroll" aria-label="Flow of the two routes">
+      <svg viewBox="0 0 1000 390" role="img" aria-labelledby="mapt">
+        <title id="mapt">Route A: gather system facts, fill in the form or write YAML, run the check. Route B: Terraform project, export the plan as JSON, run the check. Both routes meet at the results, then read, fix and re-run.</title>
+        <text class="ln" x="60" y="40" style="fill:var(--a)">Route A · AI system manifest (YAML)</text>
+        <text class="ln" x="60" y="372" style="fill:var(--b)">Route B · Terraform plan (JSON)</text>
+        <path d="M80 110 H596 L680 194 H930" fill="none" stroke="var(--a)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M80 290 H596 L680 206 H930" fill="none" stroke="var(--b)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+        <g fill="var(--station)" stroke-width="5">
+          <circle cx="80" cy="110" r="13" stroke="var(--a)"/><circle cx="300" cy="110" r="13" stroke="var(--a)"/><circle cx="470" cy="110" r="13" stroke="var(--a)"/>
+          <circle cx="80" cy="290" r="13" stroke="var(--b)"/><circle cx="300" cy="290" r="13" stroke="var(--b)"/><circle cx="470" cy="290" r="13" stroke="var(--b)"/>
+          <rect x="738" y="180" width="44" height="40" rx="20" stroke="var(--ink)"/>
+          <rect x="908" y="180" width="44" height="40" rx="20" stroke="var(--ink)"/>
+        </g>
+        <text class="s" x="62" y="78">Gather facts</text><text class="t" x="62" y="152">Model, data, endpoint, logs</text>
+        <text class="s" x="282" y="78">Fill in the form</text><text class="t" x="282" y="152">or write the YAML</text>
+        <text class="s" x="452" y="78">Run the check</text><text class="t" x="452" y="152">Web / terminal / CI</text>
+        <text class="s" x="62" y="262">Terraform project</text><text class="t" x="62" y="330">SageMaker, Bedrock, IAM…</text>
+        <text class="s" x="282" y="262">Export the plan</text><text class="t" x="282" y="330">terraform show -json</text>
+        <text class="s" x="452" y="262">Run the check</text><text class="t" x="452" y="330">Terminal / CI</text>
+        <text class="s" x="726" y="166">Results</text><text class="t" x="712" y="246">FAIL / WARN</text>
+        <text class="s" x="868" y="166">Read, fix</text><text class="t" x="880" y="246">and re-run</text>
+      </svg>
+    </div>
+    <nav class="toc scroll" aria-label="Sections">
+      <a href="#route">Pick a route</a><a href="#prep">What you need</a><a href="#run">Run it</a><a href="#result">What results look like</a><a href="#read">Read a finding</a><a href="#judge">Decide what to do</a>
+    </nav>
+  </div>
+</section>
+
+<section class="band" id="route">
+  <div class="wrap">
+    <h2>Pick a route: what do you want to check?</h2>
+    <p class="sub">You can use both. Most teams start with Route A.</p>
+    <div class="routes">
+      <div class="route">
+        <span class="tag"><i class="dot a"></i>Route A · AI system manifest</span>
+        <p><span class="k">Checks:</span> how the system is designed and run. Where the model comes from, whether prompt injection is handled, whether usage is logged.</p>
+        <p><span class="k">Works for:</span> any AI system, on any cloud. No Terraform needed.</p>
+        <p><span class="k">51 controls</span> across governance, model supply chain, data, inference, LLM, agents and operations.</p>
+        <p class="note">Limit: teams fill in the manifest themselves, so key claims need an evidence link.</p>
+      </div>
+      <div class="route b">
+        <span class="tag"><i class="dot b"></i>Route B · Terraform plan</span>
+        <p><span class="k">Checks:</span> the AWS resources Terraform is about to create, before <code>terraform apply</code>.</p>
+        <p><span class="k">Works for:</span> projects that use Terraform to build SageMaker, Bedrock guardrails, agents or custom models, CloudTrail and IAM.</p>
+        <p><span class="k">21 controls</span> across SageMaker, Bedrock, CloudTrail and IAM.</p>
+        <p class="note">If your code only calls a hosted model API (for example <code>bedrock-runtime</code> through boto3), there is no AI resource in Terraform to check. Use Route A.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="prep" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>What you need</h2>
+    <p class="sub">If you can't find an answer, leave it as No and ask the owner. Don't guess Yes.</p>
+    <div class="check">
+      <div>
+        <span class="tag"><i class="dot a"></i>Route A</span>
+        <ul class="list">
+          <li><i class="box"></i><div><b>System basics</b><span>Name, owner, AI inventory ID, risk tier (low, medium or high), type (generative or predictive)</span></div></li>
+          <li><i class="box"></i><div><b>Model</b><span>Source (third party or in-house), name, file format, checksum or signature</span></div></li>
+          <li><i class="box"></i><div><b>Data</b><span>Training data sources, personal data, RAG, continuous learning</span></div></li>
+          <li><i class="box"></i><div><b>How it's used</b><span>Public or internal, login, rate limits, which outside content reaches the prompt, where the output goes</span></div></li>
+          <li><i class="box"></i><div><b>Operations</b><span>Which fields are logged, human review, dev and prod separation</span></div></li>
+          <li><i class="box"></i><div><b>Evidence links</b><span>A URL for each of the 7 attested controls you claim, such as the risk assessment, threat model, red-team exercise or model scan</span></div></li>
+          <li><i class="box"></i><div><b>Tools</b><span>Web: a browser. Terminal: Conftest and this repo's <code>policy/</code>. CI: a GitHub repo</span></div></li>
+        </ul>
+      </div>
+      <div class="b">
+        <span class="tag"><i class="dot b"></i>Route B</span>
+        <ul class="list">
+          <li><i class="box"></i><div><b>A Terraform project</b><span><code>.tf</code> files that create AI-related AWS resources</span></div></li>
+          <li><i class="box"></i><div><b>Terraform CLI</b><span>On the machine that runs the check</span></div></li>
+          <li><i class="box"></i><div><b>AWS credentials that can run a plan</b><span>A plan reads state. It doesn't create anything</span></div></li>
+          <li><i class="box"></i><div><b>Conftest and <code>policy/</code></b><span>The same rules as Route A, run with <code>--namespace aws</code></span></div></li>
+          <li><i class="box"></i><div><b>Optional: <code>config/aws.yaml</code></b><span>Only if every plan must include a CloudTrail trail</span></div></li>
+        </ul>
+        <p class="note" style="margin-top:14px">Route B needs no hand-written input. The facts come straight from Terraform, so it is harder to get wrong than Route A.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="run">
+  <div class="wrap">
+    <h2>Run it: three ways for Route A, two for Route B</h2>
+    <div class="ways">
+      <div class="way">
+        <div><h3><i class="dot a"></i>Web</h3><p>Easiest. Good for a first try or a demo. Route A only.</p></div>
+        <div><p>Open the <a href="./">manifest builder</a>. Fill in the form, or press <b>Import YAML</b> to load an existing manifest. Press <b>Run check</b>. Then copy the YAML from the manifest.yaml tab and save it as <code>ai-system.yaml</code>.</p></div>
+      </div>
+      <div class="way">
+        <div><h3><i class="dot a"></i>Terminal</h3><p>Check one YAML file on your machine.</p></div>
+        <div class="cb"><pre><span class="c"># Once: brew install conftest, then clone this repo</span>
+conftest test -p iso27090-pac/policy ai-system.yaml</pre><button class="copy" type="button" data-copy="conftest test -p iso27090-pac/policy ai-system.yaml">Copy</button></div>
+      </div>
+      <div class="way">
+        <div><h3><i class="dot a"></i><i class="dot b"></i>GitHub Action</h3><p>Add it to any repo to check every pull request. Supports both routes.</p></div>
+        <div class="cb"><pre>- uses: actions/checkout@v4
+- uses: teddy0-0y/iso27090-pac@v1
+  with:
+    manifest: ai-system.yaml            <span class="c"># Route A</span>
+    terraform-plan: infra/plan.json     <span class="c"># Route B (optional)</span></pre><button class="copy" type="button" data-copy="- uses: actions/checkout@v4
+- uses: teddy0-0y/iso27090-pac@v1
+  with:
+    manifest: ai-system.yaml
+    terraform-plan: infra/plan.json">Copy</button></div>
+      </div>
+      <div class="way">
+        <div><h3><i class="dot b"></i>Route B · Terminal</h3><p>Run inside the Terraform project folder.</p></div>
+        <div class="cb"><pre>terraform plan -out tfplan
+terraform show -json tfplan &gt; plan.json
+conftest test -p iso27090-pac/policy --namespace aws plan.json</pre><button class="copy" type="button" data-copy="terraform plan -out tfplan
+terraform show -json tfplan > plan.json
+conftest test -p iso27090-pac/policy --namespace aws plan.json">Copy</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="result" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>What results look like</h2>
+    <p class="sub">All three show the same findings in a different form. These come from the non-compliant example in this repo, <code>examples/noncompliant/shadow-chatbot.yaml</code>.</p>
+    <div class="res">
+      <div class="panel">
+        <div class="ph">Web</div>
+        <div class="gate"><b>GATE FAILS</b><span>hr-helper-bot · risk high</span></div>
+        <div class="cnt"><div><b style="color:var(--fail)">46</b><span>Failures</span></div><div><b style="color:var(--warn)">6</b><span>Warnings</span></div><div><b style="color:var(--waive)">0</b><span>Waived</span></div></div>
+        <div class="f"><span class="pill fail">FAIL</span><span>Model format 'bin' can execute arbitrary code when loaded</span><small>AIS-SC-02 · § B.4.3 · Fix this →</small></div>
+        <div class="f"><span class="pill warn">WARN</span><span>No per-query timeout or compute budget</span><small>AIS-INF-04 · § B.2.3</small></div>
+      </div>
+      <div class="panel">
+        <div class="ph">Terminal</div>
+<pre>FAIL - shadow-chatbot.yaml - main - [AIS-SC-02] Model format 'bin' can execute arbitrary code when loaded; use a safe format such as safetensors (ISO/IEC 27090 B.4.3)
+WARN - shadow-chatbot.yaml - main - [AIS-INF-04] No per-query timeout or compute budget (ISO/IEC 27090 B.2.3)
+…
+52 tests, 0 passed, 6 warnings, 46 failures, 0 exceptions</pre>
+      </div>
+      <div class="panel sum">
+        <div class="ph">GitHub Action (run summary)</div>
+        <p>❌ Failed — 1 file(s) checked: 46 failure(s), 6 warning(s), 0 waived.</p>
+        <div class="scroll"><table><thead><tr><th></th><th>Control</th><th>Clause</th><th>Finding</th></tr></thead><tbody>
+          <tr><td>❌</td><td><code>AIS-SC-02</code></td><td>B.4.3</td><td>Model format 'bin' can execute arbitrary code…</td></tr>
+          <tr><td>⚠️</td><td><code>AIS-INF-04</code></td><td>B.2.3</td><td>No per-query timeout…</td></tr>
+        </tbody></table></div>
+        <p class="note" style="font-weight:400;padding:4px 14px 14px">Findings also appear as annotations on the pull request. The job fails, so the pull request can't be merged.</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:16px">Route B looks the same, with <code>aws</code> in the third column and the resource name at the start of the message, for example <code>[AIS-AWS-BR-01] aws_bedrockagent_agent.copilot: Bedrock agent has no guardrail_configuration…</code></p>
+  </div>
+</section>
+
+<section class="band" id="read">
+  <div class="wrap">
+    <h2>Read a finding</h2>
+    <p class="sub">Each terminal line has six parts. The web page and GitHub show the same information.</p>
+    <div class="anat"><span class="p1">FAIL</span> - <span class="p2">shadow-chatbot.yaml</span> - <span class="p3">main</span> - <span class="p4">[AIS-SC-02]</span> <span class="p5">Model format 'bin' can execute arbitrary code when loaded</span> <span class="p6">(ISO/IEC 27090 B.4.3)</span></div>
+    <ul class="keys">
+      <li><i style="background:var(--fail)"></i><div><b>Level.</b> FAIL blocks. WARN is a recommendation. An approved exception shows as WARN with WAIVED in front</div></li>
+      <li><i style="background:#8b98a9"></i><div><b>File.</b> Which manifest or plan</div></li>
+      <li><i style="background:var(--b)"></i><div><b>Module.</b> <code>main</code> is Route A, <code>aws</code> is Route B</div></li>
+      <li><i style="background:var(--a)"></i><div><b>Control ID.</b> Look it up in <a href="https://github.com/teddy0-0y/iso27090-pac/blob/main/docs/controls.md"><code>docs/controls.md</code></a></div></li>
+      <li><i style="background:var(--ink)"></i><div><b>What's wrong.</b> Usually says how to fix it too</div></li>
+      <li><i style="background:var(--warn)"></i><div><b>Clause.</b> The ISO/IEC 27090 section the control comes from</div></li>
+    </ul>
+    <div class="summary-line">
+      <h3>The numbers on the last line</h3>
+      <p class="note">Conftest calls every result a "test", so 52 tests means 52 results, not 52 test cases. Look at <b>failures</b>. If it's above 0, the check did not pass.</p>
+      <div class="bars" aria-label="Results for shadow-chatbot">
+        <div class="bar"><span>46 failures</span><div style="width:88%;background:var(--fail)">FAIL · blocks</div></div>
+        <div class="bar"><span>6 warnings</span><div style="width:22%;background:var(--warn);color:#111">WARN</div></div>
+        <div class="bar"><span>0 passed</span><div style="width:2%;background:var(--line)"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="judge" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>Decide what to do: check the level, then sort each FAIL</h2>
+    <p class="sub">The levels work like ISO 27001 audit findings. Each rule's level is set by risk. If skipping the control can lead straight to a compromise, it's deny. If it's good practice that depends on context, it's warn.</p>
+    <div class="scroll"><table class="lv stack"><thead><tr><th>You see</th><th>Rule level</th><th>Like ISO 27001's</th><th>Effect</th></tr></thead><tbody>
+      <tr><td><span class="pill fail">FAIL</span></td><td><code>deny</code>, or <code>warn_high</code> on a high-risk system</td><td>Major nonconformity</td><td>Blocks the release</td></tr>
+      <tr><td><span class="pill warn">WARN</span></td><td><code>warn</code>, or <code>warn_high</code> on a low or medium-risk system</td><td>Observation</td><td>Reported, doesn't block</td></tr>
+      <tr><td><span class="pill waive">WAIVED</span></td><td>Any level with an approved exception</td><td>Accepted risk</td><td>Doesn't block until it expires</td></tr>
+    </tbody></table></div>
+    <div class="verdict">
+      <div class="v pass"><b>0 FAIL → pass</b>Ship it. Put the warnings on the improvement list.</div>
+      <div class="v failv"><b>1 or more FAIL → no pass</b>Sort every FAIL into one of the three groups below, handle it, then run again.</div>
+    </div>
+    <h3 style="margin-top:32px">Sort each FAIL into one of three groups</h3>
+    <div class="triage">
+      <div class="t"><h3>A real problem</h3><p class="ex">AIS-LLM-02: retrieved documents go straight into the prompt and aren't marked as data, so they can carry injected instructions.</p><p class="do">→ Fix the system, then update the manifest.</p></div>
+      <div class="t"><h3>The rule doesn't fit</h3><p class="ex">AIS-SC-01: a hosted API model, like one on Bedrock, has no weight file you can hash.</p><p class="do">→ Add an exception with the reason, and open an issue so the rule can be improved.</p></div>
+      <div class="t"><h3>Not sure yet</h3><p class="ex">AIS-GOV-02: there's no record of a risk assessment. That doesn't mean nobody did one.</p><p class="do">→ Ask the owner. If it was done, set it to Yes and add the evidence link.</p></div>
+    </div>
+    <p class="note" style="margin-top:14px">For a FAIL you can't fix yet, add it under <code>metadata.exceptions</code> with the control ID, a reason, an approver and an expiry date. When it expires, the finding goes back to its normal level.</p>
+    <div class="loop" aria-label="Fix loop"><span>Run the check</span><em>→</em><span>Sort each FAIL</span><em>→</em><span>Fix the system, fill a gap or add an exception</span><em>→</em><span>Run again</span><em>→</em><span>0 FAIL</span></div>
+    <div class="limit">
+      <b>Passing doesn't mean secure</b>
+      <p>A pass means the right controls are declared and backed by evidence. It doesn't prove they work. Route A relies on what teams write in the manifest, so evidence links and human review matter. Route B reads the real configuration, so it's harder to fool. Both still need real testing, such as red teaming.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band foot">
+  <div class="wrap">
+    <p class="note">This guide references ISO/IEC 27090:2026 clause numbers only and does not reproduce the standard. Source and full control catalog: <a href="https://github.com/teddy0-0y/iso27090-pac">github.com/teddy0-0y/iso27090-pac</a>.</p>
+  </div>
+</footer>
+
+<script>
+{
+  for (const b of document.querySelectorAll('.copy')) {
+    b.addEventListener('click', () => {
+      const text = b.dataset.copy;
+      const done = () => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1600); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected, press Ctrl/⌘+C'; setTimeout(() => { b.textContent = 'Copy'; }, 2200); };
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+    });
+  }
+}
+</script>
+</body>
+</html>

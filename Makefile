@@ -65,7 +65,7 @@ web:
 	mkdir -p $(SITE)/.bundle && tar -xzf $(SITE)/bundle.tar.gz -C $(SITE)/.bundle
 	mv $(SITE)/.bundle/policy.wasm $(SITE)/policy.wasm && chmod 644 $(SITE)/policy.wasm
 	rm -rf $(SITE)/.bundle $(SITE)/bundle.tar.gz
-	cp web/index.html $(SITE)/
+	cp web/*.html $(SITE)/
 	cp examples/compliant/*.yaml examples/noncompliant/*.yaml $(SITE)/examples/
 
 # Preview locally at http://localhost:8000 (the page must be served, not opened as a file)

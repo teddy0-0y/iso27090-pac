@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ISO 27090 Manifest Builder</title>
+<title>AI Security Gap Assessment · ISO/IEC 27090</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -239,9 +239,9 @@ pre.yaml { margin: 0; padding: 12px 14px; font-family: var(--f-mono); font-size:
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="std">ISO/IEC 27090:2026 · AI system security gate</div>
-      <h1>ISO 27090 Manifest Builder</h1>
-      <p>Describe your AI system with the form, then press Run check. The same Rego policy that runs in CI checks it right in your browser. Nothing is uploaded.</p>
+      <div class="std">Based on ISO/IEC 27090:2026</div>
+      <h1>AI Security Gap Assessment</h1>
+      <p>Describe your AI system and run a preliminary gap assessment against checks mapped to ISO/IEC 27090 guidance. Review each finding against your implementation and use confirmed gaps to prioritize system hardening. Export the manifest to run the same checks in CI. Form data stays in your browser.</p>
     </div>
     <div class="toolbar">
       <label class="sm" for="tpl">Start from</label>
@@ -260,7 +260,7 @@ pre.yaml { margin: 0; padding: 12px 14px; font-family: var(--f-mono); font-size:
   <div class="layout">
     <div class="formcol">
       <form id="form" autocomplete="off"></form>
-      <div class="formend"><span class="note">Done filling in? Test this manifest against this project’s ISO/IEC 27090–mapped checks.</span><button class="btn primary run" type="button" id="runBtn2">Run check</button></div>
+      <div class="formend"><span class="note">Run the assessment to identify potential security gaps.</span><button class="btn primary run" type="button" id="runBtn2">Run check</button></div>
     </div>
 
     <aside class="gate" id="gate">
@@ -862,7 +862,7 @@ function showNotRun() {
   $("sys").textContent = "";
   ["nDeny", "nWarn", "nWaived"].forEach(id => $(id).textContent = "–");
   $("mSt").textContent = "Not checked"; $("mSt").className = "st"; $("mCounts").textContent = "";
-  $("paneF").innerHTML = `<div class="idle">Fill in the form, then press <b>Run check</b> to test this manifest against this project’s ISO/IEC 27090–mapped checks.</div>`;
+  $("paneF").innerHTML = `<div class="idle">Press <b>Run check</b> to see potential gaps, the relevant ISO/IEC 27090 clauses, and the checks that flagged them.</div>`;
   form.querySelectorAll("[data-c]").forEach(row => row.classList.remove("bad", "soft"));
   form.querySelectorAll(".secbadge").forEach(b => b.innerHTML = "");
 }
@@ -903,7 +903,7 @@ function renderReport(r) {
     <div><button type="button" class="fix" data-fi="${i}">Show field</button></div>
     ${findingTrace(f)}
   </article>`).join("")
-                                   : `<div class="allclear">No findings. No findings from the checks applied to this manifest.</div>`;
+                                   : `<div class="allclear">The applied checks flagged no potential gaps in the information provided.</div>`;
   $("paneF").querySelectorAll(".fix").forEach(b => b.onclick = () => jumpTo(fs[+b.dataset.fi]));
 
   // per-field and per-section markers

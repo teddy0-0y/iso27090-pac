@@ -904,16 +904,21 @@ function renderReport(r) {
     </header>
     <div class="msg">${esc(f.msg)}</div>
     <div><button type="button" class="fix" data-fi="${i}">Show field</button></div>
-    ${findingTrace(f)}
+    ${findingTrace(f, r.risk_tier)}
   </article>`).join("")
                                    : `<div class="allclear">The applied checks flagged no potential gaps in the information provided.</div>`;
   $("paneF").querySelectorAll(".fix").forEach(b => b.onclick = () => jumpTo(fs[+b.dataset.fi]));
 
   // per-field and per-section markers
-  const byId = {};
-  for (const f of r.findings) { if (f.evidence_for) { const k = "EV:" + f.evidence_for; if (!byId[k] || ORDER[f.effective] < ORDER[byId[k]]) byId[k] = f.effective; continue; } const cur = byId[f.id]; if (!cur || ORDER[f.effective] < ORDER[cur]) byId[f.id] = f.effective; }
+  const markers = new Map();
+  for (const f of r.findings) {
+    const key = f.field ? `field:${f.field}` : f.evidence_for ? `EV:${f.evidence_for}` : f.id;
+    const current = markers.get(key);
+    if (!current || ORDER[f.effective] < ORDER[current]) markers.set(key, f.effective);
+  }
   form.querySelectorAll("[data-c]").forEach(row => {
-    const lv = row.dataset.c.split(" ").map(c => byId[c]).filter(Boolean).sort((a, b) => ORDER[a] - ORDER[b])[0];
+    const keys = [`field:${row.dataset.row}`, ...row.dataset.c.split(" ")];
+    const lv = keys.map(key => markers.get(key)).filter(Boolean).sort((a, b) => ORDER[a] - ORDER[b])[0];
     row.classList.toggle("bad", lv === "deny"); row.classList.toggle("soft", lv === "warn");
   });
   form.querySelectorAll(".secbadge").forEach(b => {
@@ -935,12 +940,49 @@ function findingFields(f) {
   return ALL_FIELDS.filter(field => field.c?.includes(f.id) && visible(field, field.sec)).map(field => field.p);
 }
 
-function findingTrace(f) {
+const FINDING_GUIDANCE = {
+  "spec.llm.output.review.safe_web_rendering": "Check the page that displays model output. Render it as plain text or use a renderer that safely handles untrusted content. Confirm the deployed page uses that path before updating the answer.",
+  "spec.llm.output.review.html_sanitized": "Review the HTML rendering path and sanitize model-generated markup before displaying it.",
+  "spec.llm.output.review.allowed_values": "Validate model output against its expected format, allowed labels, and field ranges before storing or returning it.",
+  "spec.llm.output.review.database_parameters": "Pass model output as bound values using your database driver or ORM. Review the write path and confirm it keeps those values separate from the SQL statement.",
+  "spec.llm.output.review.action_inputs_validated": "Validate the tool or workflow arguments against its schema and allowed values before running the action.",
+  "AIS-GOV-01": "Record the system’s actual inventory ID and accountable owner.",
+  "AIS-GOV-02": "Complete and document the system’s risk assessment. Record it in the manifest and link the assessment for review.",
+  "AIS-OPS-01": "Check whether model usage events are recorded in the deployed system. If logging is enabled, record where a reviewer can find those logs.",
+  "AIS-OPS-05": "Verify that development and testing run separately from production, with separate access and data boundaries.",
+};
+
+function findingGuidance(f, riskTier, paths) {
+  const severity = f.effective === "waived" ? "Waived" : f.effective === "deny" ? "Fail" : "Warning";
+  let reason;
+  if (f.effective === "waived") {
+    reason = "A valid exception covers this control, so it does not block this assessment.";
+  } else if (f.level === "warn_high") {
+    reason = `The system is rated ${riskTier}. This rule blocks at High and warns at Low or Medium.`;
+  } else if (f.field === "spec.llm.output.review.safe_web_rendering") {
+    reason = "You selected web display, and safe rendering is not confirmed. This safeguard is required for the selected use.";
+  } else if (f.effective === "deny") {
+    reason = "The policy requires this safeguard or declaration for the reported condition. This finding blocks the gate.";
+  } else {
+    reason = "The policy flags this for review. It only blocks the gate if you choose Treat warnings as failures.";
+  }
+
+  let action = f.evidence_for ? "Add a link to evidence a reviewer can open, such as a test report, configuration record, or approved assessment."
+    : FINDING_GUIDANCE[f.field] ?? FINDING_GUIDANCE[f.id];
+  if (!action && paths.length === 1) action = GLOSSARY[paths[0]];
+  action ??= "Open the related form field and verify the reported condition against the implementation or records. Address the gap or update the manifest if the safeguard is already in place.";
+  return { severity, reason, action };
+}
+
+function findingTrace(f, riskTier) {
   const source = Object.hasOwn(FINDING_SOURCES, f.domain) ? FINDING_SOURCES[f.domain] : null;
   const paths = findingFields(f);
+  const { severity, reason, action } = findingGuidance(f, riskTier, paths);
   const pathList = paths.length ? `<dt>${f.field || f.evidence_for ? "Manifest field" : "Related manifest fields"}</dt><dd><ul class="trace-paths">${paths.map(path => `<li><code>${esc(path)}</code></li>`).join("")}</ul></dd>` : "";
-  return `<details class="finding-trace"><summary>Trace this finding</summary>
+  return `<details class="finding-trace"><summary>${severity === "Waived" ? "Why this is waived" : `Why this is a ${severity.toLowerCase()}`} · What to do</summary>
     <div class="trace-body">
+      <dl><dt>Why this is marked ${severity}</dt><dd>${esc(reason)}</dd></dl>
+      <dl><dt>What to check or change</dt><dd>${esc(action)}</dd></dl>
       <dl><dt>Standard reference</dt><dd>ISO/IEC 27090:2026 · ${esc(f.clause)}</dd></dl>
       ${pathList ? `<dl>${pathList}</dl>` : ""}
       <div class="trace-links">

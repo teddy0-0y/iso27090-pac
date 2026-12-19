@@ -106,7 +106,7 @@ decide when an applicable gap blocks the gate.
 </table>
 
 The rows illustrate deployment profiles. A tool-using agent can also be
-generative. Open **Trace this finding** or see the [control catalog](docs/controls.md)
+generative. Open a finding’s **Why this is… · What to do** panel or see the [control catalog](docs/controls.md)
 for the exact rule and ISO reference.
 
 ## Use it in your repo (self-service)

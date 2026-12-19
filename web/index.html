@@ -112,8 +112,6 @@ fieldset.sec { border: 1px solid var(--line); background: var(--panel); border-r
 .yn button[aria-pressed=true].y { background: var(--pass-soft); color: var(--pass); font-weight: 600; }
 .yn button[aria-pressed=true].n { background: var(--panel); color: var(--ink); font-weight: 600; }
 
-.finding-trace { margin-top: 8px; overflow-wrap: anywhere; }
-.finding-trace summary { cursor: pointer; }
 .row.output-review { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
 .output-review > .ctl { display: block; min-width: 0; }
 .review-groups { display: grid; gap: 8px; }
@@ -189,7 +187,18 @@ aside.gate { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); 
 .pill.warn { background: var(--warn-soft); color: var(--warn); }
 .pill.waived { background: var(--waive-soft); color: var(--waive); }
 .finding .msg { min-width: 0; overflow-wrap: anywhere; }
-.finding-trace ul { padding-inline-start: 20px; }
+.finding-trace { min-width: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--sunk); overflow-wrap: anywhere; }
+.finding-trace summary { cursor: pointer; padding: 7px 10px; font-size: 12.5px; font-weight: 600; }
+.finding-trace[open] summary { border-bottom: 1px solid var(--line); }
+.trace-body { display: grid; gap: 10px; padding: 10px; }
+.trace-body dl, .trace-body dd, .trace-body ul { margin: 0; }
+.trace-body dt { color: var(--muted); font-size: 11px; font-weight: 600; }
+.trace-body dd { margin-top: 3px; }
+.trace-paths { list-style: none; padding: 0; display: grid; gap: 4px; }
+.trace-paths code { display: block; padding: 4px 6px; border-radius: 4px; background: var(--panel); font-size: 11px; overflow-wrap: anywhere; }
+.trace-links { display: flex; flex-wrap: wrap; gap: 5px; }
+.trace-links a { color: var(--accent); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; font-size: 11.5px; text-decoration: none; }
+.trace-links a:hover { text-decoration: underline; }
 .finding .fix { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font-family: var(--f-body); font-size: 12.5px; font-weight: 500; }
 .finding .fix:hover { text-decoration: underline; }
 .allclear { padding: 28px 16px; text-align: center; color: var(--pass); font-weight: 500; }
@@ -926,12 +935,17 @@ function findingFields(f) {
 function findingTrace(f) {
   const source = Object.hasOwn(FINDING_SOURCES, f.domain) ? FINDING_SOURCES[f.domain] : null;
   const paths = findingFields(f);
-  const pathList = paths.length ? `<div>${f.field || f.evidence_for ? "Manifest field" : "Related manifest fields"}</div><ul>${paths.map(path => `<li><code>${esc(path)}</code></li>`).join("")}</ul>` : "";
+  const pathList = paths.length ? `<dt>${f.field || f.evidence_for ? "Manifest field" : "Related manifest fields"}</dt><dd><ul class="trace-paths">${paths.map(path => `<li><code>${esc(path)}</code></li>`).join("")}</ul></dd>` : "";
   return `<details class="finding-trace"><summary>Trace this finding</summary>
-    <p>ISO/IEC 27090:2026 · ${esc(f.clause)}</p>${pathList}
-    <a href="sources/controls.md" target="_blank" rel="noopener">Control catalog</a>
-    ${source ? ` · <a href="sources/${source}.rego" target="_blank" rel="noopener">Rego rule</a>` : ""}
-    · <a href="sources/main.rego" target="_blank" rel="noopener">Severity and exceptions</a>
+    <div class="trace-body">
+      <dl><dt>Standard reference</dt><dd>ISO/IEC 27090:2026 · ${esc(f.clause)}</dd></dl>
+      ${pathList ? `<dl>${pathList}</dl>` : ""}
+      <div class="trace-links">
+        <a href="sources/controls.md" target="_blank" rel="noopener">Control catalog</a>
+        ${source ? `<a href="sources/${source}.rego" target="_blank" rel="noopener">Rego rule</a>` : ""}
+        <a href="sources/main.rego" target="_blank" rel="noopener">Severity and exceptions</a>
+      </div>
+    </div>
   </details>`;
 }
 

@@ -52,41 +52,21 @@ locally with `make serve`.
 
 ## How the manifest gate decides what fails
 
-ISO/IEC 27090 provides the security guidance. This project defines when each
-automated check applies and whether a finding blocks the gate. The gate
-evaluates manifest declarations. Review the implementation and evidence to
-confirm the actual gap.
+ISO/IEC 27090 provides the security guidance. The project's Rego policies
+decide when an applicable gap blocks the gate.
 
-The outcomes below apply when the stated condition is met. Low-risk systems
-can still fail baseline and conditional checks. The system risk tier changes
-the outcome only for rules that explicitly use it. A missing risk tier
-defaults to high.
+| Decision principle | System profile | Example gap | Low | Medium | High |
+|---|---|---|---|---|---|
+| **Some controls are required whenever they apply.** | All systems | Missing system owner | **Fail** | **Fail** | **Fail** |
+| **Some gaps become blockers as the system’s risk level increases.** | Predictive model | No recurring test-set evaluation | Warning | Warning | **Fail** |
+|  | Generative app | No recurring test-set evaluation | Warning | Warning | **Fail** |
+|  | Tool-using agent | No recurring test-set evaluation | Warning | Warning | **Fail** |
+| **Some decisions depend on a combination of system features.** | Generative app | External input, no restricted-data access or action capability, and no input screening | Warning | Warning | Warning |
+|  | Tool-using agent | External input, ability to trigger actions, and no input screening | **Fail** | **Fail** | **Fail** |
 
-| Condition | Low | Medium | High |
-|---|---|---|---|
-| Inventory ID or owner is missing (`AIS-GOV-01`) | Fail | Fail | Fail |
-| Sensitive RAG lacks document-level authorization or encryption at rest (`AIS-DATA-10`) | Fail | Fail | Fail |
-| Recurring validation is missing (`AIS-OPS-03`, `warn_high`) | Warning | Warning | Fail |
-| Both human oversight and automated guardrails are missing (`AIS-OPS-08`) | No finding | No finding | Fail |
-| A secure retirement procedure is missing (`AIS-OPS-07`) | Warning | Warning | Warning |
-
-Some controls choose the severity after looking at the system's capabilities.
-For `AIS-LLM-01`, the input profile describes who can influence the text sent
-to the model. Missing prompt-injection screening blocks when that text can
-be influenced and the model can access restricted data or trigger actions.
-Influenceable input without those capabilities produces a warning. With
-reviewed inputs and no other declared influenceable source, this check does
-not report a gap. Older manifests without an input profile retain the baseline
-screening requirement.
-
-The gate fails when at least one finding is a failure. An applicable exception
-with a reason, approver and future expiry is shown as **Waived**. To also fail
-on warnings, enable **Treat warnings as failures** in the browser or use
-`--fail-on-warn` in the CLI. Open **Trace this finding** to inspect the ISO
-reference, related manifest fields, and Rego source.
-
-See the [control catalog](docs/controls.md) and
-[severity resolution rules](policy/main.rego) for the full mapping.
+The rows illustrate deployment profiles. A tool-using agent can also be
+generative. Open **Trace this finding** or see the [control catalog](docs/controls.md)
+for the exact rule and ISO reference.
 
 ## Use it in your repo (self-service)
 

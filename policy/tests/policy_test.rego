@@ -84,7 +84,7 @@ test_gov06_red_team_date_needs_evidence if {
 
 test_gov06_no_evidence_section_flags_every_claim if {
 	inp := drop("/spec/evidence")
-	count(evidence_findings(inp)) == 7
+	count(evidence_findings(inp)) == 9
 }
 
 test_gov06_predictive_system_skips_llm_evidence if {
@@ -142,11 +142,51 @@ test_sc01_internal_model_not_checked if {
 	not "AIS-SC-01" in denied(inp)
 }
 
+test_sc01_hosted_api_model_id_without_checksum if {
+	model := {"source": "third_party", "managed_api_only": true, "name": "provider/model-v1"}
+	inp := set("/spec/model", model)
+	not "AIS-SC-01" in denied(inp)
+}
+
+test_sc01_hosted_api_missing_model_id if {
+	model := {"source": "third_party", "managed_api_only": true, "name": " "}
+	inp := set("/spec/model", model)
+	"AIS-SC-01" in denied(inp)
+}
+
 test_sc02_pickle_format_denied if "AIS-SC-02" in denied(set("/spec/model/format", "PT"))
 
 test_sc02_unknown_format_warns if "AIS-SC-02" in warned(set("/spec/model/format", "custom-binary"))
 
+test_sc02_managed_api_skips_missing_format if {
+	doc := set("/spec/model/format", "")
+	model := object.union(doc.spec.model, {"managed_api_only": true})
+	input_doc := json.patch(doc, [{"op": "replace", "path": "/spec/model", "value": model}])
+	not "AIS-SC-02" in warned(input_doc)
+}
+
+test_sc02_managed_api_still_denies_declared_pickle if {
+	doc := set("/spec/model/format", "PT")
+	model := object.union(doc.spec.model, {"managed_api_only": true})
+	input_doc := json.patch(doc, [{"op": "replace", "path": "/spec/model", "value": model}])
+	"AIS-SC-02" in denied(input_doc)
+}
+
 test_sc03_unverified_repository if "AIS-SC-03" in denied(set("/spec/model/from_verified_repository", false))
+
+test_sc03_source_approval_without_evidence if {
+	inp := drop("/spec/evidence/AIS-SC-03")
+	some finding in data.main.all_findings with input as inp
+	finding.id == "AIS-GOV-06"
+	finding.evidence_for == "AIS-SC-03"
+}
+
+test_sc05_hosted_api_skips_scan_and_evidence if {
+	model := {"source": "third_party", "managed_api_only": true, "name": "provider/model-v1"}
+	not "AIS-SC-05" in denied(set("/spec/model", model))
+	inp := json.patch(drop("/spec/evidence/AIS-SC-05"), [{"op": "replace", "path": "/spec/model", "value": object.union(model, {"scanned_for_malicious_code": true})}])
+	not "AIS-SC-05" in evidence_findings(inp)
+}
 
 test_sc04_no_provenance if "AIS-SC-04" in denied(drop("/spec/model/provenance_documented"))
 
@@ -367,6 +407,12 @@ test_agent_rules_skip_when_disabled if {
 
 test_ops01_logging_disabled if "AIS-OPS-01" in denied(set("/spec/operations/logging/enabled", false))
 
+test_ops02_optional_log_field_inventory if {
+	inp := drop("/spec/operations/logging/fields")
+	not "AIS-OPS-02" in denied(inp)
+	not "AIS-OPS-02" in warned(inp)
+}
+
 test_ops02_missing_log_fields if "AIS-OPS-02" in denied(set("/spec/operations/logging/fields", ["input"]))
 
 test_ops03_no_continuous_validation if "AIS-OPS-03" in denied(drop("/spec/operations/monitoring/continuous_validation"))
@@ -435,4 +481,55 @@ test_report_counts if {
 	r := data.main.report with input as broken_auth with data.ai27090.config.now as fixed_now
 	r.counts == {"deny": 1, "warn": 0, "waived": 0}
 	r.risk_tier == "high"
+}
+
+test_no_training_skips_training_data_controls if {
+	inp := set("/spec/data/training", {"performed": false})
+	training_ids := {"AIS-DATA-01", "AIS-DATA-02", "AIS-DATA-03", "AIS-DATA-04", "AIS-DATA-05", "AIS-DATA-06", "AIS-DATA-07"}
+	findings := data.main.all_findings with input as inp
+	not some_training_finding(findings, training_ids)
+}
+
+some_training_finding(findings, ids) if {
+	some finding in findings
+	finding.id in ids
+}
+
+test_continuous_learning_keeps_training_data_controls if {
+	inp := json.patch(good, [
+		{"op": "replace", "path": "/spec/data/training", "value": {"performed": false}},
+		{"op": "add", "path": "/spec/data/continuous_learning", "value": {"enabled": true}},
+	])
+	"AIS-DATA-03" in denied(inp)
+}
+
+test_llm04_detailed_review_applies_to_selected_destinations if {
+	inp := set("/spec/llm/output", {
+		"consumers": ["database", "browser"],
+		"validation_and_encoding": true,
+		"review": {"allowed_values": true, "database_parameters": true, "safe_web_rendering": false},
+	})
+	"AIS-LLM-04" in denied(inp)
+}
+
+test_llm04_detailed_review_passes_when_applicable_safeguards_are_confirmed if {
+	inp := set("/spec/llm/output", {
+		"consumers": ["database", "browser"],
+		"review": {"allowed_values": true, "database_parameters": true, "safe_web_rendering": true},
+	})
+	not "AIS-LLM-04" in denied(inp)
+}
+
+test_llm04_tool_and_workflow_require_action_input_validation if {
+	some destination in {"tool_call", "workflow"}
+	inp := set("/spec/llm/output", {"consumers": [destination], "review": {}})
+	"AIS-LLM-04" in denied(inp)
+}
+
+test_llm04_validated_action_inputs_pass if {
+	inp := set("/spec/llm/output", {
+		"consumers": ["tool_call", "workflow"],
+		"review": {"action_inputs_validated": true},
+	})
+	not "AIS-LLM-04" in denied(inp)
 }

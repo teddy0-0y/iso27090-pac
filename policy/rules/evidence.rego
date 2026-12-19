@@ -18,6 +18,7 @@
 package ai27090.rules.evidence
 
 import data.ai27090.lib
+import data.ai27090.rules.supply_chain.managed_api_without_weights
 
 evidence := lib.get(["spec", "evidence"], {})
 
@@ -25,18 +26,33 @@ evidence := lib.get(["spec", "evidence"], {})
 claims := {
 	"AIS-GOV-02": ["spec", "governance", "risk_assessment", "completed"],
 	"AIS-GOV-03": ["spec", "governance", "threat_model", "completed"],
+	"AIS-SC-03": ["spec", "model", "from_verified_repository"],
 	"AIS-SC-04": ["spec", "model", "provenance_documented"],
 	"AIS-SC-05": ["spec", "model", "scanned_for_malicious_code"],
+	"AIS-SC-06": ["spec", "supply_chain", "dependency_scanning"],
 	"AIS-SC-07": ["spec", "model", "behavioral_validation"],
 	"AIS-LLM-06": ["spec", "llm", "prompt_injection", "adversarial_testing"],
 }
 
 claimed(id) if {
 	id != "AIS-LLM-06"
+	id != "AIS-SC-03"
+	id != "AIS-SC-05"
 	lib.enabled(claims[id])
 }
 
 # LLM controls only apply to generative systems
+claimed("AIS-SC-03") if {
+	lib.get(["spec", "model", "source"], "") == "third_party"
+	lib.enabled(claims["AIS-SC-03"])
+}
+
+claimed("AIS-SC-05") if {
+	lib.get(["spec", "model", "source"], "") == "third_party"
+	not managed_api_without_weights
+	lib.enabled(claims["AIS-SC-05"])
+}
+
 claimed("AIS-LLM-06") if {
 	lib.is_generative
 	lib.enabled(claims["AIS-LLM-06"])

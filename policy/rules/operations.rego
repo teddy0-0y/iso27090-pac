@@ -22,6 +22,7 @@ findings contains lib.finding("AIS-OPS-01", "7.5", "deny", "Model usage logging 
 # AIS-OPS-02: log records carry enough detail to reconstruct incidents
 findings contains lib.finding("AIS-OPS-02", "7.5", "warn_high", sprintf("Usage logs are missing recommended fields: %v", [sort(missing)])) if {
 	object.get(logging, "enabled", false) == true
+	"fields" in object.keys(logging)
 	missing := required_log_fields - {f | some f in object.get(logging, "fields", [])}
 	count(missing) > 0
 }

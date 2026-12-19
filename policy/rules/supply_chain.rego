@@ -17,8 +17,26 @@ has_checksum if startswith(object.get(model, "checksum", ""), "sha256:")
 # AIS-SC-01: externally sourced models are pinned and verified before use
 findings contains lib.finding("AIS-SC-01", "5.5.5, B.4.3", "deny", "Third-party model has neither a verified signature nor a pinned sha256 checksum") if {
 	third_party
+	not managed_api_without_weights
 	not object.get(model, "signature_verified", false) == true
 	not has_checksum
+}
+
+has_model_id if {
+	id := object.get(model, "name", "")
+	is_string(id)
+	trim_space(id) != ""
+}
+
+findings contains lib.finding("AIS-SC-01", "5.5.5, 6.11.4", "deny", "Hosted model API has no model ID recorded (spec.model.name)") if {
+	managed_api_without_weights
+	not has_model_id
+}
+
+# An API-only deployment has no local weights format to declare.
+managed_api_without_weights if {
+	object.get(model, "managed_api_only", false) == true
+	object.get(model, "format", "") in {"", null}
 }
 
 # AIS-SC-02: model weights use a format that cannot execute code on load
@@ -27,13 +45,14 @@ findings contains lib.finding("AIS-SC-02", "B.4.3", "deny", sprintf("Model forma
 }
 
 findings contains lib.finding("AIS-SC-02", "B.4.3", "warn", sprintf("Model format '%v' is not on the known-safe list; confirm it cannot execute code on load", [f])) if {
+	not managed_api_without_weights
 	f := lower(object.get(model, "format", "unspecified"))
 	not f in unsafe_formats
 	not f in safe_formats
 }
 
 # AIS-SC-03: third-party models come from a verified repository
-findings contains lib.finding("AIS-SC-03", "5.5.5", "warn_high", "Third-party model is not from a verified/approved model repository") if {
+findings contains lib.finding("AIS-SC-03", "5.5.5", "warn_high", "Third-party model provider or repository has not been reviewed and approved") if {
 	third_party
 	not object.get(model, "from_verified_repository", false) == true
 }
@@ -46,6 +65,7 @@ findings contains lib.finding("AIS-SC-04", "6.11.4", "warn_high", "Model provena
 # AIS-SC-05: third-party weight files are scanned for embedded malicious code
 findings contains lib.finding("AIS-SC-05", "B.4.2", "warn_high", "Third-party model weights have not been scanned for malicious code") if {
 	third_party
+	not managed_api_without_weights
 	not object.get(model, "scanned_for_malicious_code", false) == true
 }
 

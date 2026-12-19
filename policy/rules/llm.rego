@@ -50,10 +50,32 @@ sensitive_sources if lib.trains_on_pii
 
 sensitive_sources if lib.rag_sensitive
 
+output_review_checks := {
+	"action_inputs_validated": {"tool_call", "workflow"},
+	"allowed_values": {"plain_text", "api", "database"},
+	"database_parameters": {"database"},
+	"safe_web_rendering": {"browser"},
+	"html_sanitized": {"html", "email_html"},
+	"operations_restricted": {"sql", "shell", "code_execution"},
+	"validated_before_execution": {"sql", "shell", "code_execution"},
+}
+
+detailed_output_review if "review" in object.keys(out)
+
+findings contains object.union(lib.finding("AIS-LLM-04", "6.10.4", "deny", sprintf("Confirm the applicable output safeguard: %s", [replace(check, "_", " ")])), {"field": sprintf("spec.llm.output.review.%s", [check])}) if {
+	lib.is_generative
+	detailed_output_review
+	some check, destinations in output_review_checks
+	some consumer in object.get(out, "consumers", [])
+	consumer in destinations
+	not object.get(out, ["review", check], false) == true
+}
+
 # AIS-LLM-04: model output is untrusted; encode/validate before an interpreter sees it
 findings contains lib.finding("AIS-LLM-04", "6.10.4", "deny", sprintf("Model output is consumed by %v without output validation/encoding (XSS / injection risk)", [sort(risky_consumers)])) if {
 	lib.is_generative
 	count(risky_consumers) > 0
+	not detailed_output_review
 	not object.get(out, "validation_and_encoding", false) == true
 }
 

@@ -20,7 +20,7 @@ standard for the authoritative guidance.
 | AIS-GOV-03 | 5.6 | warn/high | Threat model exists; reviewed ≤ 365 days (staleness = warn) | Surfaces AI-specific attack paths |
 | AIS-GOV-04 | 5.7 | warn/high | Red team exercise ≤ 365 days | Adversary emulation |
 | AIS-GOV-05 | 5.2 | warn | Exceptions are well-formed and unexpired | Risk-acceptance hygiene |
-| AIS-GOV-06 | 5.2, 5.4 | warn/high | Attested controls (GOV-02/03/04, SC-04/05/07, LLM-06) link to evidence under `spec.evidence.<control ID>` as an http(s) URL | Self-attestation without proof |
+| AIS-GOV-06 | 5.2, 5.4 | warn/high | Attested controls (GOV-02/03/04, SC-03/04/05/06/07, LLM-06) link to evidence under `spec.evidence.<control ID>` as an http(s) URL | Self-attestation without proof |
 
 AIS-GOV-06 is an assurance control added by this project to reduce the risk of
 self-attestation. It supports the AI governance programme (5.2) and documentation
@@ -30,15 +30,17 @@ as an engineering practice (5.4); the standard does not itself require evidence 
 
 | ID | Clause | Level | Check | Threat |
 |---|---|---|---|---|
-| AIS-SC-01 | 5.5.5, B.4.3 | deny | Third-party model has a verified signature or pinned sha256 | Tampered / substituted model |
-| AIS-SC-02 | B.4.3 | deny | Weights not in a pickle-based format (`pt`, `bin`, `pkl`…) | Code execution on model load |
-| AIS-SC-03 | 5.5.5 | warn/high | Model from a verified repository | Model trojans |
+| AIS-SC-01 | 5.5.5, B.4.3 | deny | Third-party weights have a verified signature or pinned sha256; hosted API-only deployments record the model ID instead | Tampered / substituted model |
+| AIS-SC-02 | B.4.3 | deny | Weights not in a pickle-based format (`pt`, `bin`, `pkl`…); no missing-format warning when `spec.model.managed_api_only: true` | Code execution on model load |
+| AIS-SC-03 | 5.5.5 | warn/high | Third-party model provider or repository reviewed and approved, with a linked review or approval record | Model trojans |
 | AIS-SC-04 | 6.11.4 | warn/high | Model provenance documented | Provenance confusion |
-| AIS-SC-05 | B.4.2 | warn/high | Third-party weights scanned for malicious code | Backdoors in weight files |
-| AIS-SC-06 | 5.5.4, 5.5.5 | warn | AI dependency scanning enabled | Malicious libraries |
+| AIS-SC-05 | B.4.2 | warn/high | Third-party weights scanned for malicious code when the system loads weight files | Backdoors in weight files |
+| AIS-SC-06 | 5.5.4, 5.5.5 | warn | AI dependency scanning enabled; link results and any remediation tracking for Medium or higher findings | Malicious libraries |
 | AIS-SC-07 | 5.5.4, 5.5.5 | warn/high | Behavioural validation of pre-trained model | Hidden trigger behaviour |
 
 ## Data (6.2, 6.4, 6.11.2, 7.6, B.6)
+
+Set `spec.data.training.performed: false` for inference-only deployments to skip training data checks AIS-DATA-01 through AIS-DATA-07. Hosted fine-tuning and continuous learning still use training data checks.
 
 | ID | Clause | Level | Check | Threat |
 |---|---|---|---|---|
@@ -71,7 +73,7 @@ as an engineering practice (5.4); the standard does not itself require evidence 
 | AIS-LLM-01 | 6.9.3, 6.9.4 | deny | Input filtering / injection classifier | Direct prompt injection, jailbreak |
 | AIS-LLM-02 | 6.9.1, 6.9.4 | deny | Untrusted context (RAG, web, email) is segregated from instructions | Indirect prompt injection |
 | AIS-LLM-03 | 6.8.3, 6.8.4 | deny (PII / sensitive RAG) / warn | Output filter for sensitive data | Sensitive model output |
-| AIS-LLM-04 | 6.10.4 | deny | Output to browser / SQL / shell is validated and encoded | XSS / injection via output |
+| AIS-LLM-04 | 6.10.4 | deny | Confirm safeguards for selected output uses, including input validation for tool calls and workflows, under `spec.llm.output.review`; manifests without detailed review use the legacy validation/encoding check | XSS / injection via output |
 | AIS-LLM-05 | 6.9.4 | warn | Hardened system prompt | Injection resistance |
 | AIS-LLM-06 | 5.7, 6.9.4 | warn/high | Adversarial prompt test suite before release | Regression of defences |
 
@@ -92,7 +94,7 @@ as an engineering practice (5.4); the standard does not itself require evidence 
 | ID | Clause | Level | Check | Why |
 |---|---|---|---|---|
 | AIS-OPS-01 | 7.5 | deny | Usage logging enabled | Incident reconstruction |
-| AIS-OPS-02 | 7.5 | warn/high | Logs include input, output, timestamp, user_id, model_version | Same |
+| AIS-OPS-02 | 7.5 | warn/high | If a manifest supplies a log field list, check for input, output, timestamp, user_id, and model_version | Same |
 | AIS-OPS-03 | 6.11.3.5 | warn/high | Continuous validation against a test set | Detect lasting poisoning effects |
 | AIS-OPS-04 | 5.3 | warn/high | Behavioural baseline monitoring | Detect abuse with valid credentials |
 | AIS-OPS-05 | 7.6 | deny | Dev / prod separation | Protect development assets |

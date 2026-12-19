@@ -17,6 +17,7 @@ spec:
 
   # Links a reviewer can open to verify each attested control (AIS-GOV-06)
   evidence:
+    AIS-SC-06: https://ci.example.com/scans/fraud-scoring/dependencies
     AIS-GOV-02: https://grc.example.com/assessments/AI-0107
     AIS-GOV-03: https://wiki.example.com/security/threat-models/fraud-scoring
     AIS-GOV-04: https://jira.example.com/browse/REDTEAM-27

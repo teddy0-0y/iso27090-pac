@@ -60,12 +60,13 @@ plan:
 SITE := _site
 
 web:
-	rm -rf $(SITE) && mkdir -p $(SITE)/examples
+	rm -rf $(SITE) && mkdir -p $(SITE)/examples $(SITE)/sources
 	$(OPA) build -t wasm -e main/report --ignore tests -o $(SITE)/bundle.tar.gz $(POLICY)
 	mkdir -p $(SITE)/.bundle && tar -xzf $(SITE)/bundle.tar.gz -C $(SITE)/.bundle
 	mv $(SITE)/.bundle/policy.wasm $(SITE)/policy.wasm && chmod 644 $(SITE)/policy.wasm
 	rm -rf $(SITE)/.bundle $(SITE)/bundle.tar.gz
 	cp web/index.html $(SITE)/
+	cp policy/rules/*.rego policy/main.rego docs/controls.md $(SITE)/sources/
 	cp examples/compliant/*.yaml examples/noncompliant/*.yaml $(SITE)/examples/
 
 # Preview locally at http://localhost:8000 (the page must be served, not opened as a file)

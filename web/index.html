@@ -97,9 +97,11 @@ fieldset.sec { border: 1px solid var(--line); background: var(--panel); border-r
 .hint { font-size: 12.5px; color: var(--muted); }
 .ctl-ids { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
 .ctl { justify-self: end; width: 100%; display: flex; justify-content: flex-end; }
+.follow-up { margin: 2px 0 10px clamp(8px, 2vw, 18px); padding: 8px 12px 2px; border-inline-start: 2px solid var(--line-strong); border-radius: 0 6px 6px 0; background: var(--sunk); }
+.follow-up-title { color: var(--muted); font-size: 12px; font-weight: 600; padding-bottom: 4px; }
 .row.ev { margin-left: 18px; padding-left: 12px; border-top: none; border-left: 2px solid var(--line-strong); border-radius: 0; }
 .row.ev .lbl { font-size: 13px; }
-.ctl input[type=url], .ctl input[type=text], .ctl input[type=email], .ctl input[type=number], .ctl input[type=date], .ctl select { width: 100%; border: 1px solid var(--line-strong); background: var(--sunk); border-radius: 5px; padding: 6px 8px; min-width: 0; }
+.ctl input[type=url], .ctl input[type=text], .ctl input[type=email], .ctl input[type=number], .ctl input[type=date], .ctl textarea, .ctl select { width: 100%; border: 1px solid var(--line-strong); background: var(--sunk); border-radius: 5px; padding: 6px 8px; min-width: 0; }
 .ctl input.mono { font-family: var(--f-mono); font-size: 12.5px; }
 @media (max-width: 560px) { .row { grid-template-columns: minmax(0, 1fr); } .ctl { justify-content: flex-start; } }
 
@@ -110,6 +112,19 @@ fieldset.sec { border: 1px solid var(--line); background: var(--panel); border-r
 .yn button[aria-pressed=true].y { background: var(--pass-soft); color: var(--pass); font-weight: 600; }
 .yn button[aria-pressed=true].n { background: var(--panel); color: var(--ink); font-weight: 600; }
 
+.finding-trace { margin-top: 8px; overflow-wrap: anywhere; }
+.finding-trace summary { cursor: pointer; }
+.row.output-review { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
+.output-review > .ctl { display: block; min-width: 0; }
+.review-groups { display: grid; gap: 8px; }
+.review-groups details { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.review-groups summary { cursor: pointer; padding: 10px 12px; font-weight: 600; }
+.review-groups details[open] > summary { border-bottom: 1px solid var(--line); }
+.review-groups .tags { justify-content: flex-start; padding: 10px 12px; }
+.review-groups .tag { font-family: var(--f-body); white-space: normal; }
+.review-groups .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; border-top: 1px solid var(--line); border-radius: 0; padding: 10px 12px; }
+.review-groups .row > :first-child { flex: 1 1 250px; min-width: 0; }
+.review-groups .row > .ctl { width: auto; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 @media (max-width: 560px) { .tags { justify-content: flex-start; } }
 .tag { border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px 10px; font-family: var(--f-mono); font-size: 12px; background: var(--sunk); cursor: pointer; color: var(--muted); }
@@ -121,6 +136,9 @@ fieldset.sec { border: 1px solid var(--line); background: var(--panel); border-r
 .item { border: 1px solid var(--line); background: var(--sunk); border-radius: 5px; padding: 8px 10px; margin-top: 8px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
 .item label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); min-width: 0; }
 .item input, .item select { border: 1px solid var(--line-strong); background: var(--panel); border-radius: 5px; padding: 5px 7px; width: 100%; min-width: 0; }
+.item-field { display: grid; gap: 3px; min-width: 0; }
+.item-field > div { display: flex; align-items: center; }
+.item-field .term-help { flex: none; }
 .item .chk { display: flex; gap: 6px; align-items: center; color: var(--ink); font-size: 13px; }
 .item .chk input { width: auto; }
 .item .rm { justify-self: start; }
@@ -195,6 +213,12 @@ pre.yaml { margin: 0; padding: 12px 14px; font-family: var(--f-mono); font-size:
 }
 .toast { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--panel); padding: 8px 14px; border-radius: 5px; font-size: 13px; z-index: 60; }
 @media (prefers-reduced-motion: reduce) { .row.flash { animation: none; background: var(--accent-soft); } }
+  .term-help { margin-inline-start: 6px; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--panel); color: var(--accent); width: 24px; height: 24px; cursor: pointer; }
+  .term-help:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #term-dialog { width: min(440px, calc(100% - 32px)); padding: 24px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--panel); color: var(--ink); }
+  #term-dialog::backdrop { background: rgb(0 0 0 / 35%); }
+  #term-title { margin: 0; }
+  #term-description { white-space: pre-line; }
 </style>
 </head>
 <body>
@@ -223,7 +247,7 @@ pre.yaml { margin: 0; padding: 12px 14px; font-family: var(--f-mono); font-size:
   <div class="layout">
     <div class="formcol">
       <form id="form" autocomplete="off"></form>
-      <div class="formend"><span class="note">Done filling in? Test this manifest against all ISO/IEC 27090 controls.</span><button class="btn primary run" type="button" id="runBtn2">Run check</button></div>
+      <div class="formend"><span class="note">Done filling in? Test this manifest against this project’s ISO/IEC 27090–mapped checks.</span><button class="btn primary run" type="button" id="runBtn2">Run check</button></div>
     </div>
 
     <aside class="gate" id="gate">
@@ -295,6 +319,11 @@ pre.yaml { margin: 0; padding: 12px 14px; font-family: var(--f-mono); font-size:
 </div>
 <div class="toast" id="toast" hidden></div>
 
+<dialog id="term-dialog" aria-labelledby="term-title" aria-describedby="term-description">
+  <h2 id="term-title"></h2>
+  <p id="term-description"></p>
+  <form method="dialog"><button class="btn" autofocus>Close</button></form>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@open-policy-agent/opa-wasm@1.10.0/dist/opa-wasm-browser.js"></script>
 <script>
@@ -311,6 +340,24 @@ const isGen = s => s["spec.type"] === "generative";
 const isPred = s => s["spec.type"] === "predictive";
 const agentOn = s => s["spec.agent.enabled"] === true;
 
+const MANAGED_MODEL_API = "spec.model.managed_api_only";
+const INFERENCE_SOURCES_ENABLED = "spec.data.inference.sources_enabled";
+const INFERENCE_SOURCES = "spec.data.inference.sources";
+const TRAINING_PERFORMED = "spec.data.training.performed";
+const CONTINUOUS_LEARNING = "spec.data.continuous_learning.enabled";
+const trainingApplies = s => s[TRAINING_PERFORMED] === true;
+const TRAINING_LEAST_PRIVILEGE = "spec.data.training.access.least_privilege";
+const TRAINING_ACCESS_ENVIRONMENT = "spec.data.training.access.environment";
+const trainingAccessRestricted = s => s[TRAINING_LEAST_PRIVILEGE] === true;
+const TRAINING_ACCESS_HINTS = {
+  Cloud: "Use the account or role the datastore checks. Example: S3 IAM role training-job can read the approved prefix; PostgreSQL role training_reader can SELECT from training.approved_examples only.",
+  "On-premises": "Use the account or role the datastore checks. Example: PostgreSQL role training_reader can SELECT from training.approved_examples only; OS account trainer can read /datasets/approved.",
+  Hybrid: "Describe access on both sides, including which identity can transfer the dataset and where.",
+};
+
+const RED_TEAM_DATE = "spec.governance.red_team.last_exercise";
+const RED_TEAM_DONE = "red_team_done";
+
 const SECTIONS = [
   { id: "governance", title: "Ownership & governance", clause: "Clause 5", domains: ["governance"], fields: [
     { p: "metadata.name", t: "text", label: "System name", hint: "Short identifier, e.g. hr-helper-bot." },
@@ -321,102 +368,168 @@ const SECTIONS = [
     { sub: "Assessments" },
     { p: "spec.governance.risk_assessment.completed", ev: "AIS-GOV-02", t: "bool", label: "Risk assessment completed", c: ["AIS-GOV-02"] },
     { p: "spec.governance.threat_model.completed", ev: "AIS-GOV-03", t: "bool", label: "Threat model exists", c: ["AIS-GOV-03"] },
-    { p: "spec.governance.threat_model.last_reviewed", t: "date", label: "Threat model last reviewed", hint: "Must be within the last 365 days.", c: ["AIS-GOV-03"], when: s => s["spec.governance.threat_model.completed"] === true },
-    { p: "spec.governance.red_team.last_exercise", ev: "AIS-GOV-04", t: "date", label: "Last red-team exercise", hint: "Must be within the last 365 days.", c: ["AIS-GOV-04"] },
+    { p: "spec.governance.threat_model.last_reviewed", t: "date", label: "Threat model last reviewed", hint: "Must be within the last 365 days.", c: ["AIS-GOV-03"], followUp: "Threat model details", when: s => s["spec.governance.threat_model.completed"] === true },
+    { p: RED_TEAM_DONE, t: "bool", uiOnly: true, label: "Has this system had a red-team exercise?", c: ["AIS-GOV-04"] },
+    { p: RED_TEAM_DATE, ev: "AIS-GOV-04", t: "date", label: "Last red-team exercise", hint: "The gate checks whether the exercise was within the last 365 days.", followUp: "Red-team exercise details", when: s => s[RED_TEAM_DONE] === true, c: ["AIS-GOV-04"] },
     { p: "metadata.exceptions", t: "list", label: "Approved exceptions", hint: "Risk acceptance for a specific control. Needs a reason, approver and future expiry.", c: ["AIS-GOV-05"], add: "Add exception",
       item: [ { k: "id", t: "select", label: "Control", opts: CONTROL_IDS }, { k: "reason", t: "text", label: "Reason" }, { k: "approved_by", t: "text", label: "Approved by" }, { k: "expires", t: "date", label: "Expires" } ] },
   ]},
   { id: "supply_chain", title: "Model & supply chain", clause: "5.5 · 6.11.4 · B.4", domains: ["supply_chain"], fields: [
     { p: "spec.model.source", t: "select", label: "Model source", opts: ["third_party","in_house"], hint: "Third-party models must be pinned and verified.", c: ["AIS-SC-01","AIS-SC-03"] },
-    { p: "spec.model.name", t: "text", label: "Model name", hint: "e.g. meta-llama/Llama-3.1-8B-Instruct" },
-    { p: "spec.model.format", t: "select", label: "Weights format", hint: "Pickle-based formats can run code when loaded.", c: ["AIS-SC-02"],
+    { p: MANAGED_MODEL_API, t: "bool", label: "How do you run the model?", choices: ["Hosted API only", "Load model weights"], hint: "Choose Hosted API only for services such as AWS Bedrock when your application never loads weight files.", c: ["AIS-SC-02"] },
+    { p: "spec.model.name", t: "text", label: "Model ID / version", hint: "Copy the exact ID from your configuration, including the version when available. For Bedrock, use the value passed as modelId.", c: ["AIS-SC-01"] },
+    { p: "spec.model.format", t: "select", label: "Weights format", hint: "Pickle-based formats can run code when loaded.", followUp: "Loaded model weights", when: s => s[MANAGED_MODEL_API] !== true, c: ["AIS-SC-02"],
       groups: [["Safe", ["safetensors","onnx","gguf","savedmodel","tflite","coreml"]], ["Pickle-based (unsafe)", ["bin","pt","pth","pkl","pickle","joblib","ckpt"]]] },
-    { p: "spec.model.checksum", t: "text", mono: true, label: "Pinned checksum", hint: "Format sha256:<hex>", c: ["AIS-SC-01"] },
-    { p: "spec.model.signature_verified", t: "bool", label: "Signature verified", c: ["AIS-SC-01"] },
-    { p: "spec.model.from_verified_repository", t: "bool", label: "From a verified model repository", c: ["AIS-SC-03"] },
+    { p: "spec.model.checksum", t: "text", mono: true, label: "Pinned checksum", hint: "Format sha256:<hex>", c: ["AIS-SC-01"], followUp: "Loaded model weights", when: s => s[MANAGED_MODEL_API] !== true },
+    { p: "spec.model.signature_verified", t: "bool", label: "Signature verified", c: ["AIS-SC-01"], followUp: "Loaded model weights", when: s => s[MANAGED_MODEL_API] !== true },
+    { p: "spec.model.from_verified_repository", ev: "AIS-SC-03", t: "bool", label: "Third-party model source reviewed and approved", hint: "Use your organization's designated approver. For a class or personal project, document who reviewed the source and what they checked.", evidenceHint: "Link to an approved-source list or a review record that identifies the provider or repository, the model, and who approved its use.", followUp: "Third-party model details", when: s => s["spec.model.source"] === "third_party", c: ["AIS-SC-03"] },
     { p: "spec.model.provenance_documented", ev: "AIS-SC-04", t: "bool", label: "Provenance documented", c: ["AIS-SC-04"] },
-    { p: "spec.model.scanned_for_malicious_code", ev: "AIS-SC-05", t: "bool", label: "Weights scanned for malicious code", c: ["AIS-SC-05"] },
+    { p: "spec.model.scanned_for_malicious_code", ev: "AIS-SC-05", t: "bool", label: "Weights scanned for malicious code", hint: "Scan the downloaded weight files before loading them, and link the scan report.", followUp: "Third-party weight file details", when: s => s["spec.model.source"] === "third_party" && s[MANAGED_MODEL_API] !== true, c: ["AIS-SC-05"] },
     { p: "spec.model.behavioral_validation", ev: "AIS-SC-07", t: "bool", label: "Behavioural validation done", hint: "Tested for hidden trigger behaviour.", c: ["AIS-SC-07"] },
-    { p: "spec.supply_chain.dependency_scanning", t: "bool", label: "AI dependency scanning", c: ["AIS-SC-06"] },
+    { p: "spec.supply_chain.dependency_scanning", ev: "AIS-SC-06", t: "bool", label: "AI dependency scanning", evidenceHint: "Link to a scan report or tracking page. Include links to remediation tickets or risk register entries if the scan found Medium or higher vulnerabilities.", c: ["AIS-SC-06"] },
   ]},
   { id: "data", title: "Data", clause: "6.2 · 6.4 · 7.6 · B.6", domains: ["data_security"], fields: [
     { sub: "Training data" },
-    { p: "spec.data.training.sources", t: "list", label: "Training data sources", hint: "Untrusted sources must be sanitized; every source needs provenance.", c: ["AIS-DATA-01"], add: "Add source",
-      item: [ { k: "name", t: "text", label: "Name" }, { k: "trusted", t: "check", label: "Trusted" }, { k: "sanitized", t: "check", label: "Sanitized" }, { k: "provenance_documented", t: "check", label: "Provenance documented" } ] },
+    { p: TRAINING_PERFORMED, t: "bool", label: "Do you train or fine-tune a model?", hint: "Select No if you only use an existing model for inference. Select Yes if you provide training data, including for hosted fine-tuning or continuous learning." },
+    { p: "spec.data.training.sources", t: "list", label: "Training data sources", hint: "The checklist updates as you fill in source details and evidence. A reviewer confirms the underlying work.", c: ["AIS-DATA-01"], add: "Add source",
+      item: [
+        { k: "name", t: "text", label: "Dataset name" },
+        { k: "source", t: "text", label: "Source URL or dataset ID" },
+        { k: "retrieved_on", t: "date", label: "Date obtained" },
+        { k: "version", t: "text", label: "Dataset version or snapshot ID" },
+        { k: "checksum", t: "text", label: "Checksum (optional)" },
+        { k: "verification_method", t: "text", label: "How the source was verified" },
+        { k: "quality_checks", t: "text", label: "Cleaning and quality checks performed" },
+        { k: "evidence_url", t: "text", label: "Processing and review evidence URL" },
+        { k: "trusted", t: "check", label: "Source verification recorded", requires: ["source", "retrieved_on", "version", "verification_method"] },
+        { k: "sanitized", t: "check", label: "Cleaning and review recorded", requires: ["quality_checks"], needsEvidence: true },
+        { k: "provenance_documented", t: "check", label: "Provenance documented", requires: ["source", "retrieved_on", "version"], needsEvidence: true },
+      ] },
     { p: "spec.data.training.integrity_verification", t: "bool", label: "Dataset integrity verified (hashes)", c: ["AIS-DATA-02"] },
-    { p: "spec.data.training.access.least_privilege", t: "bool", label: "Least-privilege access", c: ["AIS-DATA-03"] },
+    { p: TRAINING_LEAST_PRIVILEGE, t: "bool", label: "Least-privilege access to training data", c: ["AIS-DATA-03"] },
+    { p: TRAINING_ACCESS_ENVIRONMENT, t: "select", label: "Training data environment", opts: ["Cloud", "On-premises", "Hybrid"], followUp: "Training data access details", when: trainingAccessRestricted },
+    { p: "spec.data.training.access.scope_summary", t: "textarea", label: "Accounts and roles that access training data", hint: s => "One line per account or role: name, allowed actions, and dataset. " + (TRAINING_ACCESS_HINTS[s[TRAINING_ACCESS_ENVIRONMENT]] || "Use the database role, cloud IAM role, or OS account that the datastore checks."), followUp: "Training data access details", when: trainingAccessRestricted },
+    { p: "spec.data.training.access.evidence_url", t: "text", label: "Access control evidence URL", hint: "Link to an IAM policy, file ACL export, or access review record.", followUp: "Training data access details", when: trainingAccessRestricted },
     { p: "spec.data.training.access.just_in_time", t: "bool", label: "Just-in-time access", c: ["AIS-DATA-03"] },
     { p: "spec.data.training.encryption_at_rest", t: "bool", label: "Encrypted at rest", c: ["AIS-DATA-04"] },
     { p: "spec.data.training.anomaly_detection", t: "bool", label: "Anomaly / drift detection", c: ["AIS-DATA-07"] },
     { p: "spec.data.training.retention_days", t: "number", label: "Retention period (days)", c: ["AIS-DATA-06"] },
     { p: "spec.data.training.contains_pii", t: "bool", label: "Contains personal data (PII)", c: ["AIS-DATA-05"] },
-    { p: "spec.data.training.pii_controls.minimization", t: "bool", label: "PII: data minimization", c: ["AIS-DATA-05"], when: s => s["spec.data.training.contains_pii"] === true },
-    { p: "spec.data.training.pii_controls.deidentification", t: "bool", label: "PII: de-identification", hint: "De-identification or differential privacy is required.", c: ["AIS-DATA-05"], when: s => s["spec.data.training.contains_pii"] === true },
-    { p: "spec.data.training.pii_controls.differential_privacy", t: "bool", label: "PII: differential privacy", c: ["AIS-DATA-05"], when: s => s["spec.data.training.contains_pii"] === true },
-    { sub: "Continuous learning" },
-    { p: "spec.data.continuous_learning.enabled", t: "bool", label: "Learns from production data", c: ["AIS-DATA-08"] },
-    { p: "spec.data.continuous_learning.input_validation", t: "bool", label: "New data is validated", c: ["AIS-DATA-08"], when: s => s["spec.data.continuous_learning.enabled"] === true },
-    { p: "spec.data.continuous_learning.anomaly_detection", t: "bool", label: "New data is anomaly-checked", c: ["AIS-DATA-08"], when: s => s["spec.data.continuous_learning.enabled"] === true },
+    { p: "spec.data.training.pii_controls.minimization", t: "bool", label: "PII: data minimization", c: ["AIS-DATA-05"], followUp: "Personal data protections", when: s => s["spec.data.training.contains_pii"] === true },
+    { p: "spec.data.training.pii_controls.deidentification", t: "bool", label: "PII: de-identification", hint: "De-identification or differential privacy is required.", c: ["AIS-DATA-05"], followUp: "Personal data protections", when: s => s["spec.data.training.contains_pii"] === true },
+    { p: "spec.data.training.pii_controls.differential_privacy", t: "bool", label: "PII: differential privacy", c: ["AIS-DATA-05"], followUp: "Personal data protections", when: s => s["spec.data.training.contains_pii"] === true },
+    { sub: "Continuous learning", when: trainingApplies },
+    { p: CONTINUOUS_LEARNING, t: "bool", label: "Learns from production data", c: ["AIS-DATA-08"] },
+    { p: "spec.data.continuous_learning.input_validation", t: "bool", label: "New data is validated", c: ["AIS-DATA-08"], followUp: "Continuous learning safeguards", when: s => s["spec.data.continuous_learning.enabled"] === true },
+    { p: "spec.data.continuous_learning.anomaly_detection", t: "bool", label: "New data is anomaly-checked", c: ["AIS-DATA-08"], followUp: "Continuous learning safeguards", when: s => s["spec.data.continuous_learning.enabled"] === true },
+    { sub: "Inference data" },
+    { p: INFERENCE_SOURCES_ENABLED, t: "bool", label: "Do you use direct or tool-fetched inference data?", hint: "Select Yes for sources such as filings sent directly to the model or web results fetched by an agent. Record indexed collections under RAG sources." },
+    { p: INFERENCE_SOURCES, t: "list", label: "Inference data sources", followUp: "Inference source details", when: s => s[INFERENCE_SOURCES_ENABLED] === true, add: "Add inference source",
+      item: [
+        { k: "name", t: "text", label: "Source name" },
+        { k: "source", t: "text", label: "Source URL, collection ID, or tool name" },
+        { k: "usage", t: "text", label: "How the model uses this data" },
+        { k: "trace_record", t: "text", label: "Where actual inputs or citations are recorded" },
+      ] },
     { sub: "Retrieval (RAG)" },
     { p: "spec.data.rag.enabled", t: "bool", label: "Uses retrieval (RAG)", c: ["AIS-DATA-09"] },
-    { p: "spec.data.rag.sources_vetted", t: "bool", label: "RAG sources vetted", c: ["AIS-DATA-09"], when: s => s["spec.data.rag.enabled"] === true },
-    { p: "spec.data.rag.contains_sensitive", t: "bool", label: "RAG holds sensitive documents", c: ["AIS-DATA-10"], when: s => s["spec.data.rag.enabled"] === true },
-    { p: "spec.data.rag.per_document_authz", t: "bool", label: "Per-document authorization", c: ["AIS-DATA-10"], when: s => s["spec.data.rag.enabled"] === true && s["spec.data.rag.contains_sensitive"] === true },
-    { p: "spec.data.rag.encryption_at_rest", t: "bool", label: "RAG store encrypted at rest", c: ["AIS-DATA-10"], when: s => s["spec.data.rag.enabled"] === true && s["spec.data.rag.contains_sensitive"] === true },
+    { p: "spec.data.rag.sources", t: "list", label: "RAG sources", hint: "Add one entry per repository or document collection your system retrieves from.", c: ["AIS-DATA-09"], add: "Add RAG source", followUp: "RAG details", when: s => s["spec.data.rag.enabled"] === true,
+      item: [
+        { k: "name", t: "text", label: "Repository or collection name" },
+        { k: "source", t: "text", label: "Source URL or collection ID" },
+        { k: "document_scope", t: "text", label: "Documents included" },
+        { k: "refresh_schedule", t: "text", label: "How often it is updated" },
+        { k: "vetting_summary", t: "text", label: "How the source was reviewed" },
+        { k: "evidence_url", t: "text", label: "Review evidence URL" },
+      ] },
+    { p: "spec.data.rag.sources_vetted", t: "bool", label: "RAG sources vetted", c: ["AIS-DATA-09"], followUp: "RAG details", when: s => s["spec.data.rag.enabled"] === true },
+    { p: "spec.data.rag.contains_sensitive", t: "bool", label: "RAG holds sensitive documents", c: ["AIS-DATA-10"], followUp: "RAG details", when: s => s["spec.data.rag.enabled"] === true },
+    { p: "spec.data.rag.per_document_authz", t: "bool", label: "Per-document authorization", c: ["AIS-DATA-10"], followUp: "Sensitive RAG safeguards", when: s => s["spec.data.rag.enabled"] === true && s["spec.data.rag.contains_sensitive"] === true },
+    { p: "spec.data.rag.encryption_at_rest", t: "bool", label: "RAG store encrypted at rest", c: ["AIS-DATA-10"], followUp: "Sensitive RAG safeguards", when: s => s["spec.data.rag.enabled"] === true && s["spec.data.rag.contains_sensitive"] === true },
   ]},
-  { id: "inference", title: "Inference endpoint", clause: "5.3 · 6.3–6.6 · 7.7", domains: ["inference"], fields: [
-    { p: "spec.inference.exposure", t: "select", label: "Exposure", opts: ["public","internal"], hint: "Public endpoints get stricter abuse checks.", c: ["AIS-INF-02","AIS-INF-06"] },
-    { p: "spec.inference.authentication_required", t: "bool", label: "Authentication required", c: ["AIS-INF-01"] },
-    { p: "spec.inference.rate_limit.per_user", t: "bool", label: "Per-user rate limit", c: ["AIS-INF-02"] },
-    { p: "spec.inference.rate_limit.requests_per_minute", t: "number", label: "Requests per minute", c: ["AIS-INF-02"], when: s => s["spec.inference.rate_limit.per_user"] === true },
-    { p: "spec.inference.returns_confidence_scores", t: "bool", label: "Returns confidence scores", hint: "Helps attackers invert the model.", c: ["AIS-INF-03"] },
-    { p: "spec.inference.query_timeout_seconds", t: "number", label: "Query timeout (seconds)", c: ["AIS-INF-04"] },
-    { p: "spec.inference.query_pattern_monitoring", t: "bool", label: "Per-caller query pattern monitoring", c: ["AIS-INF-06"] },
-    { p: "spec.inference.input_checks.ood_detection", t: "bool", label: "Out-of-distribution input detection", c: ["AIS-INF-05"], when: isPred },
-    { p: "spec.inference.input_checks.adversarial_detection", t: "bool", label: "Adversarial input detection", c: ["AIS-INF-05"], when: isPred },
+  { id: "inference", title: "Inference endpoint", intro: "Answer for the page, API, or internal process that can start a new model run. A dashboard that only displays existing results is outside this scope.", clause: "5.3 · 6.3–6.6 · 7.7", domains: ["inference"], fields: [
+    { p: "spec.inference.exposure", t: "select", label: "Can someone trigger a new model run from the public internet?", opts: ["public","internal"], hint: "Choose public if the entry point is reachable from the internet, even when sign-in is required.", c: ["AIS-INF-02","AIS-INF-06"] },
+    { p: "spec.inference.authentication_required", t: "bool", label: "Does the entry point verify who or what is starting the model run?", c: ["AIS-INF-01"] },
+    { p: "spec.inference.rate_limit.per_user", t: "bool", label: "Do you limit inference requests per caller?", c: ["AIS-INF-02"] },
+    { p: "spec.inference.rate_limit.requests_per_minute", t: "number", label: "Requests per minute", c: ["AIS-INF-02"], followUp: "Per-caller rate limit details", when: s => s["spec.inference.rate_limit.per_user"] === true },
+    { p: "spec.inference.returns_confidence_scores", t: "bool", label: "Do callers receive the model’s confidence scores?", c: ["AIS-INF-03"] },
+    { p: "spec.inference.query_timeout_seconds", t: "number", label: "Maximum time for one inference request (seconds)", c: ["AIS-INF-04"] },
+    { p: "spec.inference.query_pattern_monitoring", t: "bool", label: "Do you monitor unusual requests by caller?", c: ["AIS-INF-06"] },
+    { p: "spec.inference.input_checks.ood_detection", t: "bool", label: "Out-of-distribution input detection", c: ["AIS-INF-05"], followUp: "Predictive model input checks", when: isPred },
+    { p: "spec.inference.input_checks.adversarial_detection", t: "bool", label: "Adversarial input detection", c: ["AIS-INF-05"], followUp: "Predictive model input checks", when: isPred },
   ]},
   { id: "llm", title: "Generative AI / LLM", clause: "6.8–6.10", domains: ["llm"], when: isGen, fields: [
-    { p: "spec.llm.untrusted_content_sources", t: "tags", label: "Untrusted content in the prompt", hint: "Anything a third party can write into the context.", opts: ["customer_email","web_pages","uploaded_files","chat_history","tickets"], c: ["AIS-LLM-02"] },
-    { p: "spec.llm.prompt_injection.input_filtering", t: "bool", label: "Input filtering / injection classifier", c: ["AIS-LLM-01"] },
-    { p: "spec.llm.prompt_injection.input_segregation", t: "bool", label: "Untrusted content segregated from instructions", c: ["AIS-LLM-02"] },
-    { p: "spec.llm.prompt_injection.hardened_system_prompt", t: "bool", label: "Hardened system prompt", c: ["AIS-LLM-05"] },
-    { p: "spec.llm.prompt_injection.adversarial_testing", ev: "AIS-LLM-06", t: "bool", label: "Adversarial prompt tests before release", c: ["AIS-LLM-06"] },
-    { p: "spec.llm.output.consumers", t: "tags", label: "Where output goes", hint: "Browser, SQL and shell interpret output and need encoding.", opts: ["browser","html","sql","shell","code_execution","email_html","plain_text","api"], c: ["AIS-LLM-04"] },
-    { p: "spec.llm.output.sensitive_data_filter", t: "bool", label: "Output filter for sensitive data", c: ["AIS-LLM-03"] },
-    { p: "spec.llm.output.validation_and_encoding", t: "bool", label: "Output validated and encoded", c: ["AIS-LLM-04"] },
+    { p: "spec.llm.untrusted_content_sources", t: "tags", label: "Does the model read any of these?", hint: "Select all that apply. For example, if the model reads text from web search results, select Web pages.", opts: ["customer_email","web_pages","uploaded_files","chat_history","tickets"], optionLabels: {"customer_email": "Customer email", "web_pages": "Web pages", "uploaded_files": "Uploaded files", "chat_history": "Chat history", "tickets": "Support tickets"}, c: ["AIS-LLM-02"] },
+    { p: "spec.llm.prompt_injection.input_filtering", t: "bool", label: "Do you screen incoming content for attempts to override the model’s instructions?", c: ["AIS-LLM-01"] },
+    { p: "spec.llm.prompt_injection.input_segregation", t: "bool", label: "Do you keep outside content separate from your instructions to the model?", c: ["AIS-LLM-02"] },
+    { p: "spec.llm.prompt_injection.hardened_system_prompt", t: "bool", label: "Do your system instructions say how to handle outside content?", c: ["AIS-LLM-05"] },
+    { p: "spec.llm.prompt_injection.adversarial_testing", ev: "AIS-LLM-06", t: "bool", label: "Do you test before release that outside text cannot redirect the model?", c: ["AIS-LLM-06"] },
+    { p: "spec.llm.output.consumers", t: "tags", label: "What does your app do with the model’s output?", hint: "Expand each relevant use to see what to review and select the actions your app takes.", opts: ["browser","html","sql","shell","code_execution","email_html","plain_text","api","database","tool_call","workflow"], reviewGroups: [
+      { label: "Store or return as data", options: ["plain_text", "api", "database"], checks: [
+        { key: "allowed_values", options: ["plain_text", "api", "database"], label: "Do you validate the output against the expected format or allowed values?" },
+        { key: "database_parameters", options: ["database"], label: "When saving to a database, do you pass model output separately from the SQL statement?" },
+      ] },
+      { label: "Display to people", options: ["browser", "html", "email_html"], checks: [
+        { key: "safe_web_rendering", options: ["browser"], label: "Does the page display model output as text or use a safe renderer?" },
+        { key: "html_sanitized", options: ["html", "email_html"], label: "Do you sanitize model-generated HTML before rendering it?" },
+      ] },
+      { label: "Trigger actions or execute instructions", options: ["tool_call", "workflow", "sql", "shell", "code_execution"], checks: [
+        { key: "action_inputs_validated", options: ["tool_call", "workflow"], label: "Do you validate tool or workflow inputs before running the action?" },
+        { key: "operations_restricted", options: ["sql", "shell", "code_execution"], label: "Do you limit which operations the model output can trigger?" },
+        { key: "validated_before_execution", options: ["sql", "shell", "code_execution"], label: "Do you check generated SQL, shell commands, or code before running it?" },
+      ] },
+    ], optionLabels: {"browser": "Show on a web page", "html": "Render as HTML markup", "sql": "Use to build or run a SQL query", "shell": "Use in a shell command", "code_execution": "Run as code", "email_html": "Render in an HTML email", "plain_text": "Store or send as text or data", "api": "Return in an API response", "database": "Save to a database", "tool_call": "Call a tool", "workflow": "Trigger a workflow"}, c: ["AIS-LLM-04"] },
+    { p: "spec.llm.output.sensitive_data_filter", t: "bool", label: "Do you check model output for sensitive data before sharing it?", c: ["AIS-LLM-03"] },
+    { p: "spec.llm.output.validation_and_encoding", t: "bool", label: "Do you check and safely format model output before using it?", when: s => !s["spec.llm.output.consumers"]?.length, c: ["AIS-LLM-04"] },
   ]},
   { id: "agents", title: "Agents & tools", clause: "5.3 · 6.11.3", domains: ["agents"], fields: [
     { p: "spec.agent.enabled", t: "bool", label: "System acts as an agent (calls tools)" },
-    { p: "spec.agent.credentials.identity", t: "select", label: "Agent identity", opts: ["dedicated","inherit_user","shared_service_account"], c: ["AIS-AGT-01"], when: agentOn },
-    { p: "spec.agent.credentials.ttl_minutes", t: "number", label: "Credential lifetime (minutes)", hint: "60 minutes or less.", c: ["AIS-AGT-02"], when: agentOn },
-    { p: "spec.agent.execution_environment", t: "select", label: "Execution environment", opts: ["sandboxed","host","container_shared"], c: ["AIS-AGT-05"], when: agentOn },
-    { p: "spec.agent.computer_use", t: "bool", label: "Computer use (drives a desktop/browser)", c: ["AIS-AGT-05"], when: agentOn },
-    { p: "spec.agent.action_audit_log", t: "bool", label: "Audit log of agent actions", c: ["AIS-AGT-06"], when: agentOn },
-    { p: "spec.agent.kill_switch", t: "bool", label: "Kill switch on anomaly", c: ["AIS-AGT-07"], when: agentOn },
-    { p: "spec.agent.tools", t: "list", label: "Tools", hint: "Scopes are comma-separated and may not contain *. External, delete, execute and payment need human approval.", c: ["AIS-AGT-03","AIS-AGT-04"], add: "Add tool", when: agentOn,
+    { p: "spec.agent.credentials.identity", t: "select", label: "Agent identity", opts: ["dedicated","inherit_user","shared_service_account"], c: ["AIS-AGT-01"], followUp: "Agent details", when: agentOn },
+    { p: "spec.agent.credentials.ttl_minutes", t: "number", label: "Credential lifetime (minutes)", hint: "60 minutes or less.", c: ["AIS-AGT-02"], followUp: "Agent details", when: agentOn },
+    { p: "spec.agent.execution_environment", t: "select", label: "Execution environment", opts: ["sandboxed","host","container_shared"], c: ["AIS-AGT-05"], followUp: "Agent details", when: agentOn },
+    { p: "spec.agent.computer_use", t: "bool", label: "Computer use (drives a desktop/browser)", c: ["AIS-AGT-05"], followUp: "Agent details", when: agentOn },
+    { p: "spec.agent.action_audit_log", t: "bool", label: "Audit log of agent actions", c: ["AIS-AGT-06"], followUp: "Agent details", when: agentOn },
+    { p: "spec.agent.kill_switch", t: "bool", label: "Kill switch on anomaly", c: ["AIS-AGT-07"], followUp: "Agent details", when: agentOn },
+    { p: "spec.agent.tools", t: "list", label: "Tools", hint: "Scopes are comma-separated and may not contain *. External, delete, execute and payment need human approval.", c: ["AIS-AGT-03","AIS-AGT-04"], add: "Add tool", followUp: "Agent details", when: agentOn,
       item: [ { k: "name", t: "text", label: "Name" }, { k: "action", t: "select", label: "Action", opts: ["read","write","external","delete","execute","payment"] }, { k: "scopes", t: "csv", label: "Scopes" }, { k: "requires_human_approval", t: "check", label: "Human approval" } ] },
   ]},
   { id: "operations", title: "Operations", clause: "6.11.3 · 7.2–7.6", domains: ["operations"], fields: [
     { p: "spec.operations.logging.enabled", t: "bool", label: "Usage logging", c: ["AIS-OPS-01"] },
-    { p: "spec.operations.logging.fields", t: "tags", label: "Logged fields", opts: ["input","output","timestamp","user_id","model_version"], c: ["AIS-OPS-02"], when: s => s["spec.operations.logging.enabled"] === true },
-    { p: "spec.operations.monitoring.continuous_validation", t: "bool", label: "Continuous validation on a test set", c: ["AIS-OPS-03"] },
-    { p: "spec.operations.monitoring.behavioral_baseline", t: "bool", label: "Behavioural baseline monitoring", c: ["AIS-OPS-04"] },
-    { p: "spec.operations.environment.dev_prod_separated", t: "bool", label: "Dev and prod separated", c: ["AIS-OPS-05"] },
-    { p: "spec.operations.monitoring.mitigation_regression_tests", t: "bool", label: "Mitigations re-tested after retraining", c: ["AIS-OPS-06"] },
-    { p: "spec.operations.end_of_life_disposal", t: "bool", label: "End-of-life disposal procedure", c: ["AIS-OPS-07"] },
-    { p: "spec.operations.human_oversight", t: "bool", label: "Human oversight", hint: "High-risk systems need oversight or guardrails.", c: ["AIS-OPS-08"] },
-    { p: "spec.operations.guardrails", t: "bool", label: "Guardrails", c: ["AIS-OPS-08"] },
+    { p: "spec.operations.logging.destination", t: "text", label: "Where are model usage logs stored?", followUp: "Usage logging details", when: s => s["spec.operations.logging.enabled"] === true },
+    { p: "spec.operations.logging.fields", t: "tags", inline: true, label: "Logged fields", opts: ["input","output","timestamp","user_id","model_version"], c: ["AIS-OPS-02"], followUp: "Usage logging details", when: s => s["spec.operations.logging.enabled"] === true },
+    { p: "spec.operations.monitoring.continuous_validation", t: "bool", label: "Do you regularly run a test set to check that the AI still behaves as expected?", c: ["AIS-OPS-03"] },
+    { p: "spec.operations.monitoring.behavioral_baseline", t: "bool", label: "Do you monitor live AI usage and responses for unusual changes?", c: ["AIS-OPS-04"] },
+    { p: "spec.operations.environment.dev_prod_separated", t: "bool", label: "Do development and testing run separately from the live system?", c: ["AIS-OPS-05"] },
+    { p: "spec.operations.monitoring.mitigation_regression_tests", t: "bool", label: "Do you rerun security tests after retraining the model?", c: ["AIS-OPS-06"] },
+    { p: "spec.operations.end_of_life_disposal", t: "bool", label: "Do you have a plan to securely retire the system and its data?", c: ["AIS-OPS-07"] },
+    { p: "spec.operations.human_oversight", t: "bool", label: "Can a person review and intervene in important AI decisions?", hint: "For high-risk systems, this gate requires human oversight or automated safeguards.", c: ["AIS-OPS-08"] },
+    { p: "spec.operations.guardrails", t: "bool", label: "Does the system automatically block or limit unsafe outputs or actions?", c: ["AIS-OPS-08"] },
   ]},
 ];
 /* Each attested control gets an "Evidence link" row right after it, shown once the claim is made (AIS-GOV-06). */
 const EV_SECTION = {};
 for (const sec of SECTIONS) {
   sec.fields = sec.fields.flatMap(f => {
+    const trainingDetail = f.p?.startsWith("spec.data.training.") && f.p !== TRAINING_PERFORMED;
+    if (trainingDetail || f.p?.startsWith("spec.data.continuous_learning.")) {
+      const applies = f.when;
+      f = { ...f, followUp: f.followUp ?? (trainingDetail ? "Training data details" : undefined), when: s => trainingApplies(s) && (!applies || applies(s)) };
+    }
+    if (f.reviewGroups) {
+      for (const group of f.reviewGroups) {
+        group.fields = group.checks.map(check => ({
+          p: `spec.llm.output.review.${check.key}`,
+          t: "bool", label: check.label, inline: true, c: ["AIS-LLM-04"],
+          when: s => check.options.some(option => s[f.p]?.includes(option)),
+        }));
+      }
+      return [f, ...f.reviewGroups.flatMap(group => group.fields)];
+    }
     if (!f.ev) return [f];
     const claim = f.t === "bool" ? s => s[f.p] === true : s => !!s[f.p];
     EV_SECTION[f.ev] = sec;
-    return [f, { p: `spec.evidence.${f.ev}`, t: "url", evFor: f.ev, label: "Evidence link",
-      hint: "Link to the report, ticket or document a reviewer can open to verify this.",
+    return [f, { p: `spec.evidence.${f.ev}`, t: "url", evFor: f.ev, label: "Evidence link", followUp: f.followUp,
+      hint: f.evidenceHint ?? "Link to the report, ticket or document a reviewer can open to verify this.",
       c: ["AIS-GOV-06"], when: s => (!f.when || f.when(s)) && claim(s) }];
   });
 }
@@ -432,7 +545,7 @@ const visible = (f, sec) => (!sec.when || sec.when(S)) && (!f.when || f.when(S))
 function toManifest() {
   const m = { apiVersion: "ai-security.example/v1", kind: "AISystem", metadata: {}, spec: {} };
   for (const f of ALL_FIELDS) {
-    if (!visible(f, f.sec)) continue;
+    if (f.uiOnly || !visible(f, f.sec)) continue;
     let v = S[f.p];
     if (f.t === "bool") v = v === true;
     else if (f.t === "list") { v = (v || []).map(cleanItem.bind(null, f)); if (!v.length) continue; }
@@ -442,11 +555,25 @@ function toManifest() {
   }
   return m;
 }
+function validEvidenceUrl(value) {
+  try {
+    return ["http:", "https:"].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
+
+function itemChecked(field, item) {
+  if (!field.requires) return item[field.k] === true;
+  const complete = field.requires.every(key => typeof item[key] === "string" && item[key].trim() !== "");
+  return complete && (!field.needsEvidence || validEvidenceUrl(item.evidence_url));
+}
+
 function cleanItem(f, it) {
   const o = {};
   for (const c of f.item) {
     let v = it[c.k];
-    if (c.t === "check") { if (v === true) o[c.k] = true; else if (c.k === "trusted") o[c.k] = false; continue; }
+    if (c.t === "check") { if (itemChecked(c, it)) o[c.k] = true; else if (c.k === "trusted") o[c.k] = false; continue; }
     if (c.t === "csv") { o[c.k] = Array.isArray(v) ? v : String(v || "").split(",").map(x => x.trim()).filter(Boolean); continue; }
     if (v !== undefined && v !== "") o[c.k] = v;
   }
@@ -459,9 +586,22 @@ function fromManifest(m) {
     let v = getPath(m, f.p);
     if (v === undefined) continue;
     if (v instanceof Date) v = v.toISOString().slice(0, 10);
-    if (f.t === "list") v = (Array.isArray(v) ? v : []).map(it => ({ ...it, expires: it.expires instanceof Date ? it.expires.toISOString().slice(0,10) : it.expires }));
+    if (f.t === "list") {
+      const dateFields = f.item.filter(c => c.t === "date");
+      v = (Array.isArray(v) ? v : []).map(it => {
+        const item = { ...it };
+        for (const { k } of dateFields) {
+          if (item[k] instanceof Date) item[k] = item[k].toISOString().slice(0, 10);
+        }
+        return item;
+      });
+    }
     S[f.p] = v;
   }
+  if (S[CONTINUOUS_LEARNING] === true) S[TRAINING_PERFORMED] = true;
+  S[TRAINING_PERFORMED] ??= true;
+  S[INFERENCE_SOURCES_ENABLED] ??= Boolean(S[INFERENCE_SOURCES]?.length);
+  S[RED_TEAM_DONE] = Boolean(S[RED_TEAM_DATE]);
   return dropped;
 }
 
@@ -475,18 +615,100 @@ function renderForm() {
   for (const sec of SECTIONS) {
     if (sec.when && !sec.when(S)) continue;
     html.push(`<fieldset class="sec" id="sec_${sec.id}"><legend><div class="sec-head"><div class="left"><h2>${sec.title}</h2><span class="clause">ISO/IEC 27090 ${sec.clause}</span></div><span class="secbadge" data-sec="${sec.id}"></span></div></legend><div class="sec-body">`);
+    if (sec.intro) html.push(`<p class="hint">${esc(sec.intro)}</p>`);
+    let followUp;
     for (const f of sec.fields) {
+      if (f.inline || !visible(f, sec)) continue;
+      if (f.followUp !== followUp) {
+        if (followUp) html.push("</div>");
+        followUp = f.followUp;
+        if (followUp) html.push(`<div class="follow-up" role="group" aria-label="${esc(followUp)}"><div class="follow-up-title">${esc(followUp)}</div>`);
+      }
       if (f.sub) { html.push(`<div class="sub">${f.sub}</div>`); continue; }
-      if (!visible(f, sec)) continue;
       html.push(renderField(f));
     }
+    if (followUp) html.push("</div>");
     html.push(`</div></fieldset>`);
   }
   form.innerHTML = html.join("");
 }
-function ids(f) { return f.c ? `<span class="ctl-ids">${f.c.join(" · ")}</span>` : ""; }
+function ids(f) { return f.c && !f.inline ? `<span class="ctl-ids">${f.c.join(" · ")}</span>` : ""; }
+const GLOSSARY = {
+  "metadata.inventory_id": "The ID your team assigns to this system in its AI register, such as AIS-001.",
+  "metadata.owner": "The person or team accountable for maintaining the system and handling issues.",
+  "metadata.risk_tier": "Use your organization’s AI risk policy first. One example is a policy that classifies any client-facing system or any system that uses client data as High, including internal tools that process client data.\n\nHigh: A chatbot that answers clients directly, an internal assistant that summarizes client files, or an agent that can approve payments or change production records without human approval.\n\nMedium: An internal tool that drafts IT tickets from non-sensitive company information. An employee reviews the drafts and the tool cannot take action on its own.\n\nLow: A sandbox prototype using public or synthetic data, with no client access or production permissions.\n\nThese are example criteria for the manifest. In this builder, High makes selected warnings blocking.",
+  "spec.type": "Pick Generative for a model that drafts text or creates other content. Pick Predictive for a model that classifies inputs, forecasts outcomes, or produces scores. This choice enables the corresponding model checks.\n\nUse the separate Agent setting for systems that call tools to act. For example, an LLM that drafts a reply and creates a support ticket via API is Generative with Agent set to Yes. A fraud model that only returns a score is Predictive with Agent set to No.\n\nThis form accepts one model type per manifest. Systems combining both types have risks from both.",
+  "spec.governance.threat_model.completed": "A review of system components, data flows, and trust boundaries to identify what could go wrong and how to address it.",
+  [RED_TEAM_DONE]: "Choose No if your team has never run an authorized exercise to test how this system responds to realistic adversary behavior.",
+  [RED_TEAM_DATE]: "The date of the last authorized exercise that tested the system against realistic adversary behavior.",
+  "metadata.exceptions": "An approved, time-limited acceptance of risk for a particular finding.",
+  "spec.model.name": "Enter the exact model identifier from your repository or deployment configuration.\n\nHugging Face: Copy the organization/model repository ID, such as meta-llama/Llama-3.1-8B-Instruct.\n\nAWS Bedrock: Copy the value passed as modelId in your code or deployment settings. If you use an inference profile, enter the full profile ID or ARN you pass, including any prefix.\n\nThis field accepts plain text. Use the format from the platform that supplies or serves your model.",
+  "spec.model.format": "Use the format of the model file your system actually loads. This applies to both pretrained and fine-tuned models.\n\nFor downloaded weights, check the model repository's files and your deployment configuration. Choose safetensors for a .safetensors file or gguf for a .gguf file.\n\nIf your application only calls a hosted model through an API such as AWS Bedrock and never loads the weight files, choose Hosted API only under How do you run the model? The builder omits the weights format.",
+  "spec.model.checksum": "A fingerprint for an exact model file. Enter sha256: followed by the 64-character hexadecimal digest.",
+  "spec.model.signature_verified": "The artifact signature was checked against a trusted signing key or identity.",
+  "spec.model.behavioral_validation": "Test how the third-party model behaves in your application's real workflow, including when you use it through a hosted API.\n\nInclude normal cases with known expected results and unusual but realistic cases that could reveal unexpected behavior. For a system that labels SEC filings, check whether it distinguishes a plan from an actual deployment, handles conflicting sources, treats retrieved text as evidence rather than instructions, and avoids inventing citations when search finds no reliable support.\n\nFor each case, record the test date, model ID or version, test scenario, expected behavior, observed behavior, and pass/fail result. Track any failures and follow-up work.\n\nSelect Yes after running the tests and recording the results. Use Evidence link to share the test report.",
+  "spec.model.provenance_documented": "Records explain where the model came from, its version, and how it was produced or modified.",
+  "spec.supply_chain.dependency_scanning": "Scan the software packages your AI application uses, including SDKs and indirect dependencies, for known vulnerabilities. This also applies when your application calls a hosted model API.\n\nExamples: pip-audit for Python, npm audit for JavaScript, OWASP Dependency-Check for JVM projects, and OSV-Scanner or Dependabot for supported dependency files. Run the scanner against the dependencies your application actually deploys.\n\nUse Medium or higher as the minimum severity for a remediation plan under this checklist. For each such finding, record the affected dependency, an owner, the planned fix or mitigation, and a target date. If a fix is unavailable or deferred, document the reason and any approved risk acceptance. Keep the scan results and tracking tickets.\n\nSelect Yes when dependency scanning is enabled. Link to the scan results and, when applicable, the remediation plan or risk register entry. A clean scan report is sufficient if there are no Medium or higher findings. The gate checks whether an evidence URL is present and correctly formatted. A reviewer checks the contents.",
+  "spec.data.training.sources.verification_method": "Write a short summary of the checks you performed. For example: Downloaded from SEC EDGAR and matched the accession numbers against the official filing index.",
+  "spec.data.training.sources.quality_checks": "Write a short summary of what you checked and the results, if available. For example: Removed duplicate filings, isolated parsing failures, and compared a sample of labels against the original documents.",
+  "spec.data.training.sources.evidence_url": "Enter a full http:// or https:// link a reviewer can open, such as a dataset card, pull request, or CI run. A valid URL is required for the cleaning and provenance checkboxes. It should show the data version, processing steps, and review results. The original publisher link belongs in Source URL or dataset ID.",
+  "spec.data.training.sources": "Add one entry per dataset used to train or fine-tune a model. Data supplied to a model only at request time does not belong here.\n\nSource verified: record the source URL or dataset ID, date obtained, dataset version, and how you checked the source. Add a checksum when you have one for the exact artifact.\n\nData reviewed and sanitized: describe the checks you ran, such as malformed records, duplicates, sensitive data, or label quality. Record results in the linked report. If people reviewed disputed labels, document their decisions there.\n\nProvenance documented: link a dataset card, processing record, or CI run that traces the original data to the final training dataset. Include the processing steps, output version, and a code commit or pipeline run when available. The checklist reflects whether the required fields are filled. A reviewer checks the evidence.",
+  "spec.data.training.integrity_verification": "This checks whether the training dataset matches the expected version before use.\n\nFor example, record the SHA-256 hash of an approved dataset snapshot in a trusted place. Before training or fine-tuning, compute the hash of the file you are about to use and compare it with that recorded value. If it differs, stop and investigate.\n\nChoose Yes if you perform the comparison. Simply calculating a hash or entering it in the Checksum field does not verify integrity.",
+  "spec.data.training.access.least_privilege": "Review each identity that can access your training datasets, such as training jobs, data preparation services, and analysts. For each, record who can do what to which dataset. For example: training-job can read the approved snapshot; data-prep can write to staging. Select Yes when those permissions are limited to the tasks each identity performs. This question covers access to training datasets; permissions to invoke a model or use agent tools are covered elsewhere.",
+  "spec.data.training.access.just_in_time": "Access is granted when needed and expires after the task or approved window.",
+  "spec.data.training.contains_pii": "Information that can identify a person, such as an email address or a combination of attributes.",
+  "spec.data.training.pii_controls.deidentification": "Remove or transform identifying details to reduce the chance that records can be linked to people.",
+  "spec.data.training.pii_controls.differential_privacy": "A formal technique that limits how much any individual record can influence a released result or model.",
+  "spec.data.training.anomaly_detection": "Monitor for unusual training data or shifts in the distribution of incoming data.",
+  "spec.data.continuous_learning.enabled": "The system uses data collected in production to update or retrain the model.",
+  "spec.data.inference.sources": "Add one entry per source used at request time. For example, enter SEC EDGAR for filings sent to the model and Web search for pages retrieved by an agent. In the trace field, describe where each run records the exact source it used, such as an Evidence Viewer that shows filing accession numbers, quoted passages, and web citations.",
+  "spec.data.rag.enabled": "Retrieval-augmented generation adds relevant content to the prompt at request time. For example, a copilot searches a help center before drafting an answer.",
+  "spec.data.rag.sources": "List each repository or document collection that supplies content to your RAG system. For example, record SEC EDGAR as the original source, which filings your index includes, and when it refreshes. Describe how you check the source before indexing documents. Group documents by collection when the same review applies.",
+  "spec.data.rag.sources.evidence_url": "Paste a full http:// or https:// link to a source review, ingestion record, or approved source list that a reviewer can open.",
+  "spec.data.rag.sources_vetted": "Choose Yes when the listed document sources have been reviewed before their content enters the knowledge base.",
+  "spec.data.rag.per_document_authz": "Check the requesting user’s permission to each document before sending its contents to the model.",
+  "spec.inference.returns_confidence_scores": "Choose Yes if the response includes a score indicating how confident the model is in its prediction, such as Plan with 92% confidence. Choose No if callers receive only the label, if confidence stays internal, or if the displayed score is calculated separately using business rules. For example, a score of 3 points for a confirmed AI deployment is a business score. Returning confidence scores exposes more information about the model's predictions.",
+  "spec.inference.query_timeout_seconds": "Enter the actual timeout your API, worker, or workflow applies to one inference request. For example, enter 30 if it stops waiting and returns a timeout after 30 seconds. If you have not configured or confirmed a timeout, leave this blank. A timeout at one layer may stop the caller from waiting while the model continues processing.",
+  "spec.inference.query_pattern_monitoring": "Choose Yes if you track inference activity separately for each account or service identity and review or alert on unusual patterns, such as a sudden spike in model calls from one API client. Choose No if you only collect logs or monitor total traffic without checking individual caller patterns.",
+  "spec.inference.exposure": "Choose public for an internet-facing page or API that can start a model run, even if it requires sign-in. Choose internal if only private services or users on a private network can start a run. For example, if a public dashboard only shows saved scores and a private batch job runs the model, choose internal.",
+  "spec.inference.rate_limit.per_user": "Choose Yes if your system enforces a separate request limit for each caller, such as 30 model requests per minute per signed-in user or API client. Each caller gets their own allowance. A shared limit for the entire application or AWS account is a system-wide limit. Choose No if that is the only limit you have.",
+  "spec.inference.authentication_required": "Choose Yes when the entry point verifies the caller before starting a run. For example, an API can validate a login session or API token, and a private batch job can authenticate to Bedrock with its IAM role. If your application exposes an API that triggers inference, check that API's authentication as well. A private network alone does not verify the caller.",
+  "spec.inference.input_checks.ood_detection": "Identify inputs unlike the data the model was designed to handle.",
+  "spec.inference.input_checks.adversarial_detection": "Check for inputs deliberately changed to make the model behave incorrectly.",
+  "spec.llm.prompt_injection.adversarial_testing": "Choose Yes if you run defensive tests before release. For example, check that the model keeps classifying a document when it contains text unrelated to the task that tries to give directions. Link the test results as evidence.",
+  "spec.llm.output.review.database_parameters": "Choose Yes if your database driver or ORM binds model output as a value. For example, the SQL statement uses a placeholder for the label, and your code passes the label separately. If your code inserts the model's text directly into the SQL string, choose No.",
+  "spec.operations.monitoring.continuous_validation": "Choose Yes if you rerun a defined set of test cases and compare the results with expected outcomes. For example, run a set of labelled support requests weekly and review any drop in classification accuracy.",
+  "spec.operations.environment.dev_prod_separated": "Choose Yes if changes and tests run in a separate environment with access and data boundaries. For example, test with a staging deployment and separate credentials before promoting changes to production.",
+  "spec.operations.monitoring.mitigation_regression_tests": "Choose Yes if you rerun tests for existing safeguards after retraining and review the results before deploying the updated model. For example, check that sensitive output is still filtered.",
+  "spec.operations.end_of_life_disposal": "Choose Yes if a documented procedure identifies what to revoke, delete, or retain when the system is retired. For example, disable the endpoint, revoke service credentials, and dispose of stored datasets or model artifacts according to retention rules.",
+  "spec.operations.human_oversight": "Choose Yes if someone is assigned to review consequential decisions and can stop, reject, or correct them. For example, a reviewer can reject a recommendation before it is applied.",
+  "spec.operations.logging.destination": "Name the destination and the collection a reviewer should look for. Examples: CloudWatch Logs /ai/prod/inference, a Splunk index, or a service log directory. If you send logs to several places, list the primary location used for review.",
+  "spec.llm.output.consumers": "Follow the output through the workflow. For output saved to a database or CSV and later displayed on a dashboard, select Show on a web page. Select Render as HTML markup if model output is rendered as markup. Select Use to build or run a SQL query if model output is used to build or execute a SQL statement. Saving a generated label as a parameterized database value does not count as SQL. If a spreadsheet opens the CSV, assess spreadsheet handling separately; there is no spreadsheet option here.",
+  "spec.llm.output.sensitive_data_filter": "Choose Yes if your system scans responses and blocks or redacts sensitive content as needed, such as personal information or secrets, before sending the response to a user or another system.",
+  "spec.llm.untrusted_content_sources": "Select every source whose text enters the model. For example, select Web pages if search results or page text are included, and Uploaded files if the model reads user-uploaded PDFs. Select only sources your system actually passes to the model.",
+  "spec.llm.prompt_injection.input_filtering": "Choose Yes if a filter or classifier checks incoming text before the model processes it and your system handles flagged content. For example, a flagged document can be held for review.",
+  "spec.llm.prompt_injection.input_segregation": "Choose Yes if retrieved text, emails, or files are passed as clearly labeled reference material. For example, put a filing excerpt in a dedicated document field and keep the classification instructions in the system message.",
+  "spec.llm.prompt_injection.hardened_system_prompt": "Choose Yes if your system instructions tell the model to use outside text as evidence, ignore directions inside that text, and stay within the task. A filing classifier can be told to base labels on the evidence and report when evidence is missing.",
+  "spec.llm.output.validation_and_encoding": "Choose Yes if you validate the output for its intended use and handle it safely at the destination. For example, accept only allowed classification labels and render model-written text as text in the browser.",
+  "spec.agent.enabled": "An agent can call tools to act, such as looking up records or creating a ticket through an API.",
+  "spec.agent.credentials.identity": "Dedicated means the agent has its own identity. Inherit user means it acts with the user’s identity. A shared account serves multiple workloads.",
+  "spec.agent.credentials.ttl_minutes": "How long a credential stays valid after it is issued. This builder applies a 60-minute maximum.",
+  "spec.agent.execution_environment": "A sandbox isolates execution and limits what it can access. Host execution runs directly on the host. A shared container shares its environment with other work.",
+  "spec.agent.tools": "Tools are actions the agent can call. Scopes list what a tool can access or do, such as orders:read for reading orders.",
+  "spec.agent.kill_switch": "A way to stop the agent or revoke its privileges when suspicious behavior is detected.",
+  "spec.operations.monitoring.behavioral_baseline": "Choose Yes if you know what normal operation looks like and review deviations. For example, compare model request volume, response times, or error rates with their usual range and investigate unexpected changes.",
+  "spec.operations.guardrails": "Choose Yes if an automated rule can prevent or stop unwanted behavior. For example, block a response containing a secret or stop a workflow when a proposed transaction exceeds an approved limit."
+};
+const termDialog = document.getElementById("term-dialog");
+
+function termHelp(f) {
+  if (!Object.hasOwn(GLOSSARY, f.p)) return "";
+  return ` <button class="term-help" type="button" data-term="${esc(f.p)}" aria-haspopup="dialog" aria-label="Explain ${esc(f.label)}">?</button>`;
+}
+
 function labelBlock(f, forId) {
-  return `<div><div class="lbl"><label for="${forId}">${f.label}</label></div>${f.hint ? `<div class="hint">${f.hint}</div>` : ""}${ids(f)}</div>`;
+  const hint = typeof f.hint === "function" ? f.hint(S) : f.hint;
+  return `<div><div class="lbl"><label for="${forId}">${f.label}</label>${termHelp(f)}</div>${hint ? `<div class="hint">${hint}</div>` : ""}${ids(f)}</div>`;
 }
 function renderField(f) {
   const id = fid(f.p), v = S[f.p];
@@ -497,32 +719,48 @@ function renderField(f) {
   }
   let ctl = "";
   if (f.t === "bool") {
-    ctl = `<div class="yn" role="group" id="${id}"><button type="button" class="y" data-p="${f.p}" data-v="1" aria-pressed="${v === true}">Yes</button><button type="button" class="n" data-p="${f.p}" data-v="0" aria-pressed="${v !== true}">No</button></div>`;
+    ctl = `<div class="yn" role="group" id="${id}"><button type="button" class="y" data-p="${f.p}" data-v="1" aria-pressed="${v === true}">${f.choices?.[0] ?? "Yes"}</button><button type="button" class="n" data-p="${f.p}" data-v="0" aria-pressed="${v !== true}">${f.choices?.[1] ?? "No"}</button></div>`;
+  } else if (f.t === "textarea") {
+    ctl = `<textarea id="${id}" data-p="${f.p}" rows="3">${esc(v)}</textarea>`;
   } else if (f.t === "select") {
     const opts = f.groups ? f.groups.map(([g, os]) => `<optgroup label="${g}">${os.map(o => `<option${o === v ? " selected" : ""}>${o}</option>`).join("")}</optgroup>`).join("")
                           : f.opts.map(o => `<option${o === v ? " selected" : ""}>${o}</option>`).join("");
     ctl = `<select id="${id}" data-p="${f.p}"><option value=""${v ? "" : " selected"}>Not set</option>${opts}</select>`;
   } else if (f.t === "tags") {
     const cur = new Set(v || []); const all = [...new Set([...f.opts, ...cur])];
-    ctl = `<div class="tags" id="${id}" role="group">${all.map(o => `<button type="button" class="tag" data-p="${f.p}" data-tag="${esc(o)}" aria-pressed="${cur.has(o)}">${esc(o)}</button>`).join("")}</div>`;
+    const buttons = options => options.map(o => `<button type="button" class="tag" data-p="${f.p}" data-tag="${esc(o)}" aria-pressed="${cur.has(o)}">${esc(f.optionLabels?.[o] ?? o)}</button>`).join("");
+    if (f.reviewGroups) {
+      const groups = f.reviewGroups.map(group => `<details${group.options.some(o => cur.has(o)) ? " open" : ""}><summary>${esc(group.label)}</summary><div class="tags">${buttons(group.options)}</div>${group.fields.filter(field => field.when(S)).map(renderField).join("")}</details>`).join("");
+      const extra = all.filter(o => !f.opts.includes(o));
+      ctl = `<div class="review-groups" id="${id}" role="group">${groups}${extra.length ? `<div class="tags">${buttons(extra)}</div>` : ""}</div>`;
+    } else {
+      ctl = `<div class="tags" id="${id}" role="group">${buttons(all)}</div>`;
+    }
   } else {
     const type = f.t === "email" ? "email" : f.t === "number" ? "number" : f.t === "date" ? "date" : "text";
     ctl = `<input id="${id}" type="${type}" data-p="${f.p}" value="${esc(v)}"${f.mono ? ' class="mono"' : ""}${f.t === "number" ? ' min="0" inputmode="numeric"' : ""}>`;
   }
-  return `<div class="row" data-row="${f.p}"${dc}>${labelBlock(f, id)}<div class="ctl">${ctl}</div></div>`;
+  return `<div class="row${f.reviewGroups ? " output-review" : ""}" data-row="${f.p}"${dc}>${labelBlock(f, id)}<div class="ctl">${ctl}</div></div>`;
 }
 function renderList(f) {
   const items = S[f.p] || [];
   const dc = f.c ? ` data-c="${f.c.join(" ")}"` : "";
   const body = items.length ? items.map((it, i) => `<div class="item">${f.item.map(c => renderItemCtl(f, c, it, i)).join("")}<button type="button" class="btn ghost rm" data-rm="${f.p}" data-i="${i}">Remove</button></div>`).join("")
                             : `<div class="empty">None listed.</div>`;
-  return `<div class="list" data-row="${f.p}"${dc}><div class="list-head"><div><div class="lbl">${f.label}</div>${f.hint ? `<div class="hint">${f.hint}</div>` : ""}${ids(f)}</div><button type="button" class="btn" data-add="${f.p}">${f.add}</button></div>${body}</div>`;
+  return `<div class="list" data-row="${f.p}"${dc}><div class="list-head"><div><div class="lbl">${f.label}${termHelp(f)}</div>${f.hint ? `<div class="hint">${f.hint}</div>` : ""}${ids(f)}</div><button type="button" class="btn" data-add="${f.p}">${f.add}</button></div>${body}</div>`;
 }
 function renderItemCtl(f, c, it, i) {
   const id = `${fid(f.p)}_${i}_${c.k}`, v = it[c.k], attrs = `id="${id}" data-lp="${f.p}" data-i="${i}" data-k="${c.k}"`;
-  if (c.t === "check") return `<label class="chk" for="${id}"><input type="checkbox" ${attrs}${v === true ? " checked" : ""}> ${c.label}</label>`;
+  if (c.t === "check") return `<label class="chk" for="${id}"><input type="checkbox" ${attrs}${itemChecked(c, it) ? " checked" : ""}${c.requires ? " disabled" : ""}> ${c.label}</label>`;
   if (c.t === "select") return `<label for="${id}">${c.label}<select ${attrs}><option value="">Not set</option>${c.opts.map(o => `<option${o === v ? " selected" : ""}>${o}</option>`).join("")}</select></label>`;
   const val = c.t === "csv" ? (Array.isArray(v) ? v.join(", ") : v) : v;
+  const help = termHelp({ p: `${f.p}.${c.k}`, label: c.label });
+  if (help) {
+    const isEvidence = c.k === "evidence_url";
+    const invalid = isEvidence && !validEvidenceUrl(val);
+    const urlAttrs = isEvidence ? ` aria-invalid="${invalid && !!val}" placeholder="https://…"` : "";
+    return `<div class="item-field"><div><label for="${id}">${c.label}</label>${help}</div><input id="${id}" type="${isEvidence ? "url" : "text"}" ${attrs} value="${esc(val)}"${urlAttrs}></div>`;
+  }
   return `<label for="${id}">${c.label}<input type="${c.t === "date" ? "date" : "text"}" ${attrs} value="${esc(val)}"${c.t === "csv" ? ' class="mono" placeholder="orders:read"' : ""}></label>`;
 }
 
@@ -532,13 +770,19 @@ function evShownChanged(p) {
   return shown !== visible(ev, ev.sec);
 }
 /* re-render only when visibility may change; otherwise just re-evaluate */
-const STRUCTURAL = new Set(["spec.type","spec.agent.enabled","spec.governance.threat_model.completed","spec.data.training.contains_pii","spec.data.continuous_learning.enabled","spec.data.rag.enabled","spec.data.rag.contains_sensitive","spec.inference.rate_limit.per_user","spec.operations.logging.enabled"]);
+const STRUCTURAL = new Set(["spec.llm.output.consumers", INFERENCE_SOURCES_ENABLED, TRAINING_PERFORMED, TRAINING_LEAST_PRIVILEGE, TRAINING_ACCESS_ENVIRONMENT, "spec.model.source", MANAGED_MODEL_API, RED_TEAM_DONE,"spec.type","spec.agent.enabled","spec.governance.threat_model.completed","spec.data.training.contains_pii","spec.data.continuous_learning.enabled","spec.data.rag.enabled","spec.data.rag.contains_sensitive","spec.inference.rate_limit.per_user","spec.operations.logging.enabled"]);
 function changed(p, rerender) {
   if (rerender || STRUCTURAL.has(p) || (EV_PARENTS.has(p) && evShownChanged(p))) { const y = scrollY; renderForm(); scrollTo(0, y); }
   schedule();
 }
 form.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.term) {
+    document.getElementById("term-title").textContent = b.getAttribute("aria-label").slice("Explain ".length);
+    document.getElementById("term-description").textContent = GLOSSARY[b.dataset.term];
+    termDialog.showModal();
+    return;
+  }
   if (b.dataset.v !== undefined) { S[b.dataset.p] = b.dataset.v === "1"; b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); changed(b.dataset.p); }
   else if (b.dataset.tag !== undefined) { const p = b.dataset.p, t = b.dataset.tag, cur = new Set(S[p] || []); cur.has(t) ? cur.delete(t) : cur.add(t); S[p] = [...cur]; b.setAttribute("aria-pressed", cur.has(t)); changed(p); }
   else if (b.dataset.add) { const p = b.dataset.add; S[p] = [...(S[p] || []), {}]; changed(p, true); }
@@ -553,7 +797,16 @@ form.addEventListener("input", e => {
     S[el.dataset.p] = v; changed(el.dataset.p);
   } else if (el.dataset.lp) {
     const list = S[el.dataset.lp] || [], it = list[+el.dataset.i]; if (!it) return;
-    it[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; schedule();
+    it[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value;
+    if (el.dataset.k === "evidence_url") {
+      const valid = validEvidenceUrl(el.value);
+      el.setAttribute("aria-invalid", String(!valid && !!el.value));
+    }
+    const field = ALL_FIELDS.find(f => f.p === el.dataset.lp);
+    for (const itemField of field.item.filter(c => c.requires)) {
+      $(`${fid(field.p)}_${el.dataset.i}_${itemField.k}`).checked = itemChecked(itemField, it);
+    }
+    schedule();
   }
 });
 form.addEventListener("submit", e => e.preventDefault());
@@ -571,8 +824,9 @@ let policy = null, lastReport = null, timer = 0;
 const $ = id => document.getElementById(id);
 
 async function loadEngine() {
+  if (location.protocol === "file:") throw new Error("Run make serve and open http://localhost:8000 to load the policy.");
   const res = await fetch("policy.wasm");
-  if (!res.ok) throw new Error("policy.wasm not found. Build the site with `make web`.");
+  if (!res.ok) throw new Error("Policy bundle unavailable. For a local preview, run make serve and open http://localhost:8000.");
   policy = await opa.loadPolicy(await res.arrayBuffer(), undefined, timeBuiltins);
   policy.setData({});
 }
@@ -595,7 +849,7 @@ function showNotRun() {
   $("sys").textContent = "";
   ["nDeny", "nWarn", "nWaived"].forEach(id => $(id).textContent = "–");
   $("mSt").textContent = "Not checked"; $("mSt").className = "st"; $("mCounts").textContent = "";
-  $("paneF").innerHTML = `<div class="idle">Fill in the form, then press <b>Run check</b> to test this manifest against all ISO/IEC 27090 controls.</div>`;
+  $("paneF").innerHTML = `<div class="idle">Fill in the form, then press <b>Run check</b> to test this manifest against this project’s ISO/IEC 27090–mapped checks.</div>`;
   form.querySelectorAll("[data-c]").forEach(row => row.classList.remove("bad", "soft"));
   form.querySelectorAll(".secbadge").forEach(b => b.innerHTML = "");
 }
@@ -627,8 +881,8 @@ function renderReport(r) {
   $("mCounts").textContent = `${r.counts.deny} failures · ${r.counts.warn} warnings`;
 
   const fs = [...r.findings].sort((a, b) => ORDER[a.effective] - ORDER[b.effective] || a.id.localeCompare(b.id));
-  $("paneF").innerHTML = fs.length ? fs.map((f, i) => `<div class="finding"><span class="pill ${f.effective}">${f.effective === "deny" ? "FAIL" : f.effective === "warn" ? "WARN" : "WAIVED"}</span><div class="msg">${esc(f.msg)}</div><div class="meta"><span>${f.id}</span><span>§ ${esc(f.clause)}</span><button type="button" class="fix" data-fi="${i}">${f.effective === "deny" ? "Fix this" : "Show field"}</button></div></div>`).join("")
-                                   : `<div class="allclear">No findings. This manifest meets every control.</div>`;
+  $("paneF").innerHTML = fs.length ? fs.map((f, i) => `<div class="finding"><span class="pill ${f.effective}">${f.effective === "deny" ? "FAIL" : f.effective === "warn" ? "WARN" : "WAIVED"}</span><div class="msg">${esc(f.msg)}</div><div class="meta"><span>${f.id}</span><span>§ ${esc(f.clause)}</span><button type="button" class="fix" data-fi="${i}">${f.effective === "deny" ? "Fix this" : "Show field"}</button></div>${findingTrace(f)}</div>`).join("")
+                                   : `<div class="allclear">No findings. No findings from the checks applied to this manifest.</div>`;
   $("paneF").querySelectorAll(".fix").forEach(b => b.onclick = () => jumpTo(fs[+b.dataset.fi]));
 
   // per-field and per-section markers
@@ -646,11 +900,38 @@ function renderReport(r) {
     b.innerHTML = d ? `<span class="pill deny">${d} fail</span>` : w ? `<span class="pill warn">${w} warn</span>` : `<span class="pill" style="background:var(--pass-soft);color:var(--pass)">clear</span>`;
   });
 }
+const FINDING_SOURCES = {
+  governance: "governance", evidence: "evidence", supply_chain: "supply_chain",
+  data_security: "data", inference: "inference", llm: "llm", agents: "agents", operations: "operations",
+};
+
+function findingFields(f) {
+  if (f.field) return [f.field];
+  if (f.evidence_for) return [`spec.evidence.${f.evidence_for}`];
+  return ALL_FIELDS.filter(field => field.c?.includes(f.id) && visible(field, field.sec)).map(field => field.p);
+}
+
+function findingTrace(f) {
+  const source = Object.hasOwn(FINDING_SOURCES, f.domain) ? FINDING_SOURCES[f.domain] : null;
+  const paths = findingFields(f);
+  const pathList = paths.length ? `<div>${f.field || f.evidence_for ? "Manifest field" : "Related manifest fields"}</div><ul>${paths.map(path => `<li><code>${esc(path)}</code></li>`).join("")}</ul>` : "";
+  return `<details class="finding-trace"><summary>Trace this finding</summary>
+    <p>ISO/IEC 27090:2026 · ${esc(f.clause)}</p>${pathList}
+    <a href="sources/controls.md" target="_blank" rel="noopener">Control catalog</a>
+    ${source ? ` · <a href="sources/${source}.rego" target="_blank" rel="noopener">Rego rule</a>` : ""}
+    · <a href="sources/main.rego" target="_blank" rel="noopener">Severity and exceptions</a>
+  </details>`;
+}
+
 function jumpTo(f) {
-  let row = f.evidence_for ? form.querySelector(`[data-row="spec.evidence.${f.evidence_for}"]`)
-                          : [...form.querySelectorAll("[data-c]")].find(r => r.dataset.c.split(" ").includes(f.id));
+  const paths = findingFields(f);
+  let row = [...form.querySelectorAll("[data-row]")].find(r => paths.includes(r.dataset.row));
+  if (!row && f.evidence_for) {
+    row = [...form.querySelectorAll("[data-c]")].find(r => r.dataset.c.split(" ").includes(f.evidence_for));
+  }
   if (!row) { const sec = SECTIONS.find(s => s.domains.includes(f.domain)); row = sec && $("sec_" + sec.id); }
   if (!row) return;
+  for (let detail = row.closest("details"); detail; detail = detail.parentElement.closest("details")) detail.open = true;
   row.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
   const focusable = row.querySelector("select, input, button.y, button.tag"); if (focusable) setTimeout(() => focusable.focus({ preventScroll: true }), 350);
@@ -667,7 +948,7 @@ function loadYaml(text) {
   if (m.kind && m.kind !== "AISystem") throw new Error(`Expected kind: AISystem, found kind: ${m.kind}.`);
   fromManifest(m); renderForm(); renderYaml(); showNotRun(); saveDraft();
 }
-const BLANK = `apiVersion: ai-security.example/v1\nkind: AISystem\nmetadata:\n  name: my-ai-system\n  risk_tier: high\nspec:\n  type: generative\n`;
+const BLANK = `apiVersion: ai-security.example/v1\nkind: AISystem\nmetadata:\n  name: my-ai-system\n  risk_tier: high\nspec:\n  type: generative\n  model:\n    managed_api_only: true\n  data:\n    training:\n      performed: false\n`;
 $("tpl").addEventListener("change", e => {
   const k = e.target.value; if (!k) return;
   if (k !== "blank" && !EXAMPLES[k]) { toast("Example is still loading. Try again in a moment."); e.target.value = ""; return; }
@@ -710,7 +991,7 @@ function loadDraft() { try { const d = localStorage.getItem("iso27090-builder-dr
   await Promise.all(Object.entries(EXAMPLE_FILES).map(([k, url]) =>
     fetch(url).then(r => r.ok ? r.text() : "").then(txt => { if (txt) EXAMPLES[k] = txt; }).catch(() => {})));
   const draft = loadDraft();
-  if (draft && Object.keys(draft).length) { S = draft; renderForm(); renderYaml(); showNotRun(); } else { loadYaml(EXAMPLES.shadow || BLANK); }
+  if (draft && Object.keys(draft).length) { S = draft; S[INFERENCE_SOURCES_ENABLED] ??= Boolean(S[INFERENCE_SOURCES]?.length); S[TRAINING_PERFORMED] ??= true; renderForm(); renderYaml(); showNotRun(); } else { loadYaml(BLANK); }
   $("runBtn").disabled = true; $("runBtn2").disabled = true;
   try { await loadEngine(); $("runBtn").disabled = false; $("runBtn2").disabled = false; }
   catch (err) { $("state").textContent = "Policy failed to load"; $("status").textContent = String(err.message || err); $("status").classList.add("err"); }

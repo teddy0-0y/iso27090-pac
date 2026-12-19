@@ -178,14 +178,18 @@ aside.gate { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); 
 .pane { background: var(--panel); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--r) var(--r); max-height: calc(100vh - 290px); min-height: 240px; overflow: auto; }
 @media (max-width: 960px) { .pane { max-height: none; } }
 
-.finding { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+#paneF { min-width: 0; overflow-x: hidden; }
+.finding { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .finding:last-child { border-bottom: 0; }
+.finding .meta { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); }
+.finding .meta > span { white-space: nowrap; }
+.finding .pill { justify-self: start; }
 .pill { font-family: var(--f-mono); font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 4px; white-space: nowrap; align-self: start; margin-top: 2px; }
 .pill.deny { background: var(--deny-soft); color: var(--deny); }
 .pill.warn { background: var(--warn-soft); color: var(--warn); }
 .pill.waived { background: var(--waive-soft); color: var(--waive); }
-.finding .msg { min-width: 0; }
-.finding .meta { grid-column: 2; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); }
+.finding .msg { min-width: 0; overflow-wrap: anywhere; }
+.finding-trace ul { padding-inline-start: 20px; }
 .finding .fix { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font-family: var(--f-body); font-size: 12.5px; font-weight: 500; }
 .finding .fix:hover { text-decoration: underline; }
 .allclear { padding: 28px 16px; text-align: center; color: var(--pass); font-weight: 500; }
@@ -881,7 +885,15 @@ function renderReport(r) {
   $("mCounts").textContent = `${r.counts.deny} failures · ${r.counts.warn} warnings`;
 
   const fs = [...r.findings].sort((a, b) => ORDER[a.effective] - ORDER[b.effective] || a.id.localeCompare(b.id));
-  $("paneF").innerHTML = fs.length ? fs.map((f, i) => `<div class="finding"><span class="pill ${f.effective}">${f.effective === "deny" ? "FAIL" : f.effective === "warn" ? "WARN" : "WAIVED"}</span><div class="msg">${esc(f.msg)}</div><div class="meta"><span>${f.id}</span><span>§ ${esc(f.clause)}</span><button type="button" class="fix" data-fi="${i}">${f.effective === "deny" ? "Fix this" : "Show field"}</button></div>${findingTrace(f)}</div>`).join("")
+  $("paneF").innerHTML = fs.length ? fs.map((f, i) => `<article class="finding">
+    <header class="meta">
+      <span class="pill ${f.effective}">${f.effective === "deny" ? "FAIL" : f.effective === "warn" ? "WARN" : "WAIVED"}</span>
+      <span>${esc(f.id)}</span><span>§ ${esc(f.clause)}</span>
+    </header>
+    <div class="msg">${esc(f.msg)}</div>
+    <div><button type="button" class="fix" data-fi="${i}">Show field</button></div>
+    ${findingTrace(f)}
+  </article>`).join("")
                                    : `<div class="allclear">No findings. No findings from the checks applied to this manifest.</div>`;
   $("paneF").querySelectorAll(".fix").forEach(b => b.onclick = () => jumpTo(fs[+b.dataset.fi]));
 

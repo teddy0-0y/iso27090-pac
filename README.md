@@ -57,12 +57,18 @@ automated check applies and whether a finding blocks the gate. The gate
 evaluates manifest declarations. Review the implementation and evidence to
 confirm the actual gap.
 
-| Rule type | When it blocks | Example |
-|---|---|---|
-| Baseline (`deny`) | The required declaration is missing at any risk tier. | `AIS-GOV-01` blocks when the inventory ID or owner is missing. |
-| Conditional (`deny` when applicable) | The system uses a feature or combination of features that requires a safeguard. | `AIS-DATA-10` blocks when sensitive RAG lacks document-level authorization or encryption at rest. |
-| Risk-tiered (`warn_high`) | A finding warns at low or medium risk and blocks at high risk. A missing risk tier defaults to high. | `AIS-OPS-03` checks for recurring validation against a test set. |
-| Advisory (`warn`) | Warnings remain visible and normally allow the gate to pass. | `AIS-OPS-07` warns when there is no secure retirement procedure. |
+The outcomes below apply when the stated condition is met. Low-risk systems
+can still fail baseline and conditional checks. The system risk tier changes
+the outcome only for rules that explicitly use it. A missing risk tier
+defaults to high.
+
+| Condition | Low | Medium | High |
+|---|---|---|---|
+| Inventory ID or owner is missing (`AIS-GOV-01`) | Fail | Fail | Fail |
+| Sensitive RAG lacks document-level authorization or encryption at rest (`AIS-DATA-10`) | Fail | Fail | Fail |
+| Recurring validation is missing (`AIS-OPS-03`, `warn_high`) | Warning | Warning | Fail |
+| Both human oversight and automated guardrails are missing (`AIS-OPS-08`) | No finding | No finding | Fail |
+| A secure retirement procedure is missing (`AIS-OPS-07`) | Warning | Warning | Warning |
 
 Some controls choose the severity after looking at the system's capabilities.
 For `AIS-LLM-01`, the input profile describes who can influence the text sent

@@ -55,14 +55,55 @@ locally with `make serve`.
 ISO/IEC 27090 provides the security guidance. The project's Rego policies
 decide when an applicable gap blocks the gate.
 
-| Decision principle | System profile | Example gap | Low | Medium | High |
-|---|---|---|---|---|---|
-| **Some controls are required whenever they apply.** | All systems | Missing system owner | **Fail** | **Fail** | **Fail** |
-| **Some gaps become blockers as the system’s risk level increases.** | Predictive model | No recurring test-set evaluation | Warning | Warning | **Fail** |
-|  | Generative app | No recurring test-set evaluation | Warning | Warning | **Fail** |
-|  | Tool-using agent | No recurring test-set evaluation | Warning | Warning | **Fail** |
-| **Some decisions depend on a combination of system features.** | Generative app | External input, no restricted-data access or action capability, and no input screening | Warning | Warning | Warning |
-|  | Tool-using agent | External input, ability to trigger actions, and no input screening | **Fail** | **Fail** | **Fail** |
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Decision principle</th>
+      <th scope="col">System profile</th>
+      <th scope="col">Example gap</th>
+      <th scope="col">Low</th>
+      <th scope="col">Medium</th>
+      <th scope="col">High</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Some controls are required whenever they apply.</th>
+      <td>All systems</td>
+      <td>Missing system owner</td>
+      <td><strong>Fail</strong></td><td><strong>Fail</strong></td><td><strong>Fail</strong></td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <th scope="rowgroup" rowspan="3">Some gaps become blockers as the system’s risk level increases.</th>
+      <td>Predictive model</td>
+      <td rowspan="3">No recurring test-set evaluation</td>
+      <td>Warning</td><td>Warning</td><td><strong>Fail</strong></td>
+    </tr>
+    <tr>
+      <td>Generative app</td>
+      <td>Warning</td><td>Warning</td><td><strong>Fail</strong></td>
+    </tr>
+    <tr>
+      <td>Tool-using agent</td>
+      <td>Warning</td><td>Warning</td><td><strong>Fail</strong></td>
+    </tr>
+  </tbody>
+  <tbody>
+    <tr>
+      <th scope="rowgroup" rowspan="2">Some decisions depend on a combination of system features.</th>
+      <td>Generative app</td>
+      <td>External input, no restricted-data access or action capability, and no input screening</td>
+      <td>Warning</td><td>Warning</td><td>Warning</td>
+    </tr>
+    <tr>
+      <td>Tool-using agent</td>
+      <td>External input, ability to trigger actions, and no input screening</td>
+      <td><strong>Fail</strong></td><td><strong>Fail</strong></td><td><strong>Fail</strong></td>
+    </tr>
+  </tbody>
+</table>
 
 The rows illustrate deployment profiles. A tool-using agent can also be
 generative. Open **Trace this finding** or see the [control catalog](docs/controls.md)

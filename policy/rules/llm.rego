@@ -20,9 +20,57 @@ interpreting_consumers := {"browser", "html", "sql", "shell", "code_execution", 
 
 risky_consumers := {c | some c in object.get(out, "consumers", []); c in interpreting_consumers}
 
-# AIS-LLM-01: user prompts are validated / filtered (direct injection, jailbreaks)
-findings contains lib.finding("AIS-LLM-01", "6.9.3, 6.9.4", "deny", "No prompt-injection input filtering or classification on user prompts") if {
+# AIS-LLM-01: prioritize screening when input authors can influence privileged actions or data access.
+input_profile := object.get(pi, "input_profile", "")
+
+input_profile_recorded if input_profile in {"Reviewed sources only", "Internal users", "External or public"}
+
+input_can_be_influenced if input_profile in {"Internal users", "External or public"}
+
+input_can_be_influenced if count(object.get(llm, "untrusted_content_sources", [])) > 0
+
+input_can_be_influenced if {
+	lib.rag_enabled
+	not lib.enabled(["spec", "data", "rag", "sources_vetted"])
+}
+
+impactful_input_path if object.get(pi, "restricted_data_access", false) == true
+
+impactful_input_path if lib.rag_sensitive
+
+impactful_input_path if {
+	some consumer in object.get(out, "consumers", [])
+	consumer in {"tool_call", "workflow", "sql", "shell", "code_execution"}
+}
+
+impactful_input_path if {
+	lib.enabled(["spec", "agent", "enabled"])
+	some tool in lib.get(["spec", "agent", "tools"], [])
+	tool.action in {"write", "external", "delete", "execute", "payment"}
+}
+
+input_filter_level := "deny" if impactful_input_path
+
+else := "warn"
+
+input_filter_message := "Input can be influenced by users or external sources and the model can access restricted data or trigger actions; prompt-injection screening is not confirmed" if {
+	impactful_input_path
+} else := "Input can be influenced by users or external sources; review prompt-injection screening"
+
+findings contains object.union(
+	lib.finding("AIS-LLM-01", "6.9.3, 6.9.4", input_filter_level, input_filter_message),
+	{"field": "spec.llm.prompt_injection.input_filtering"},
+) if {
 	lib.is_generative
+	input_profile_recorded
+	input_can_be_influenced
+	not object.get(pi, "input_filtering", false) == true
+}
+
+# Keep the existing requirement for manifests without a recorded input profile.
+findings contains lib.finding("AIS-LLM-01", "6.9.3, 6.9.4", "deny", "No input profile recorded and prompt-injection screening is not confirmed") if {
+	lib.is_generative
+	not input_profile_recorded
 	not object.get(pi, "input_filtering", false) == true
 }
 

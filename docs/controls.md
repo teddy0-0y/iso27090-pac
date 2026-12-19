@@ -70,7 +70,7 @@ Set `spec.data.training.performed: false` for inference-only deployments to skip
 
 | ID | Clause | Level | Check | Threat |
 |---|---|---|---|---|
-| AIS-LLM-01 | 6.9.3, 6.9.4 | deny | Input filtering / injection classifier | Direct prompt injection, jailbreak |
+| AIS-LLM-01 | 6.9.3, 6.9.4 | deny / warn | Missing screening blocks when inputs can be influenced and the model can access restricted data or trigger actions. Other influenceable inputs warn. Manifests without an input profile retain the original requirement. | Prompt injection |
 | AIS-LLM-02 | 6.9.1, 6.9.4 | deny | Untrusted context (RAG, web, email) is segregated from instructions | Indirect prompt injection |
 | AIS-LLM-03 | 6.8.3, 6.8.4 | deny (PII / sensitive RAG) / warn | Output filter for sensitive data | Sensitive model output |
 | AIS-LLM-04 | 6.10.4 | deny | Confirm safeguards for selected output uses, including input validation for tool calls and workflows, under `spec.llm.output.review`; manifests without detailed review use the legacy validation/encoding check | XSS / injection via output |

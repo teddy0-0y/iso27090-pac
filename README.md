@@ -1,12 +1,12 @@
-# AI System Security Gate — ISO/IEC 27090 as Policy-as-Code
+# AI Security Gap Assessment and CI Gate
 
 [![policy](https://github.com/teddy0-0y/iso27090-pac/actions/workflows/policy.yml/badge.svg)](https://github.com/teddy0-0y/iso27090-pac/actions/workflows/policy.yml)
 [![self-service](https://github.com/teddy0-0y/iso27090-pac/actions/workflows/action-test.yml/badge.svg)](https://github.com/teddy0-0y/iso27090-pac/actions/workflows/action-test.yml)
 [![manifest-builder](https://github.com/teddy0-0y/iso27090-pac/actions/workflows/pages.yml/badge.svg)](https://teddy0-0y.github.io/iso27090-pac/)
 
-Turn the AI-specific security guidance of **ISO/IEC 27090:2026** (*Cybersecurity —
-Artificial intelligence — Addressing security threats and compromises to AI systems*)
-into automated checks that run in CI.
+Use **ISO/IEC 27090:2026** guidance to identify potential security gaps in an AI
+system and prioritize hardening. Start with the browser assessment and run the
+same manifest policies in CI with OPA/Rego.
 
 Two modules, one policy engine (**OPA/Rego** via **Conftest**):
 
@@ -17,8 +17,9 @@ Two modules, one policy engine (**OPA/Rego** via **Conftest**):
    for SageMaker, Bedrock, CloudTrail and IAM, checked against **21 controls**
    before anything is applied.
 
-Every finding cites the ISO/IEC 27090 clause it enforces, and CI blocks merges
-that would ship an unsafe configuration.
+Findings include a control ID and its mapped ISO/IEC 27090 clause. CI fails
+when a blocking finding remains. Requiring that CI check in branch protection
+makes it a merge gate.
 
 ```
 $ conftest test -p policy examples/noncompliant/shadow-chatbot.yaml
@@ -48,6 +49,38 @@ the gate result, then copy or download the manifest for your repo.
 The page is rebuilt and deployed to GitHub Pages on every push to `main` that
 touches the policy ([`pages.yml`](.github/workflows/pages.yml)). Preview it
 locally with `make serve`.
+
+## How the manifest gate decides what fails
+
+ISO/IEC 27090 provides the security guidance. This project defines when each
+automated check applies and whether a finding blocks the gate. The gate
+evaluates manifest declarations. Review the implementation and evidence to
+confirm the actual gap.
+
+| Rule type | When it blocks | Example |
+|---|---|---|
+| Baseline (`deny`) | The required declaration is missing at any risk tier. | `AIS-GOV-01` blocks when the inventory ID or owner is missing. |
+| Conditional (`deny` when applicable) | The system uses a feature or combination of features that requires a safeguard. | `AIS-DATA-10` blocks when sensitive RAG lacks document-level authorization or encryption at rest. |
+| Risk-tiered (`warn_high`) | A finding warns at low or medium risk and blocks at high risk. A missing risk tier defaults to high. | `AIS-OPS-03` checks for recurring validation against a test set. |
+| Advisory (`warn`) | Warnings remain visible and normally allow the gate to pass. | `AIS-OPS-07` warns when there is no secure retirement procedure. |
+
+Some controls choose the severity after looking at the system's capabilities.
+For `AIS-LLM-01`, the input profile describes who can influence the text sent
+to the model. Missing prompt-injection screening blocks when that text can
+be influenced and the model can access restricted data or trigger actions.
+Influenceable input without those capabilities produces a warning. With
+reviewed inputs and no other declared influenceable source, this check does
+not report a gap. Older manifests without an input profile retain the baseline
+screening requirement.
+
+The gate fails when at least one finding is a failure. An applicable exception
+with a reason, approver and future expiry is shown as **Waived**. To also fail
+on warnings, enable **Treat warnings as failures** in the browser or use
+`--fail-on-warn` in the CLI. Open **Trace this finding** to inspect the ISO
+reference, related manifest fields, and Rego source.
+
+See the [control catalog](docs/controls.md) and
+[severity resolution rules](policy/main.rego) for the full mapping.
 
 ## Use it in your repo (self-service)
 
@@ -178,9 +211,6 @@ are proven against genuine provider output. Locally: `make plan EX=noncompliant`
 
 ### Design choices
 
-- **Risk-tiered enforcement.** Each control is `deny`, `warn`, or `warn_high`
-  (a recommendation that becomes a hard failure when `risk_tier: high`).
-  A manifest with no tier is treated as high — fail closed.
 - **Context-aware rules.** LLM controls only apply to generative systems; agent
   controls only when an agent is enabled; RAG authorization only when the RAG
   corpus is sensitive; confidence-score exposure is a hard failure only for

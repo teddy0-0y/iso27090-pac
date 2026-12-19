@@ -533,3 +533,30 @@ test_llm04_validated_action_inputs_pass if {
 	})
 	not "AIS-LLM-04" in denied(inp)
 }
+
+test_llm01_external_input_with_action_blocks_without_screening if {
+	inp := set("/spec/llm", {
+		"prompt_injection": {"input_profile": "External or public"},
+		"output": {"consumers": ["workflow"]},
+	})
+	"AIS-LLM-01" in denied(inp)
+}
+
+test_llm01_external_input_without_actions_or_restricted_data_warns if {
+	inp := json.patch(good, [
+		{"op": "replace", "path": "/spec/llm", "value": {"prompt_injection": {"input_profile": "External or public"}}},
+		{"op": "replace", "path": "/spec/agent/enabled", "value": false},
+		{"op": "replace", "path": "/spec/data/rag", "value": {"enabled": false}},
+	])
+	"AIS-LLM-01" in warned(inp)
+	not "AIS-LLM-01" in denied(inp)
+}
+
+test_llm01_reviewed_inputs_skip_screening_check if {
+	inp := json.patch(good, [
+		{"op": "replace", "path": "/spec/llm", "value": {"prompt_injection": {"input_profile": "Reviewed sources only"}}},
+		{"op": "replace", "path": "/spec/data/rag", "value": {"enabled": false}},
+	])
+	not "AIS-LLM-01" in warned(inp)
+	not "AIS-LLM-01" in denied(inp)
+}
